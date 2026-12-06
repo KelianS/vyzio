@@ -224,7 +224,10 @@ Two kinds of action, no intermediate style:
   page, after the `Avancé` row, alone on its line; solid only on its confirmation's button.
 - **Text**: the way out of a sheet or a dialog (`Annuler`), a label with no fill.
 
-Buttons in a row stand `8px` apart and wrap. A footer that settles a dialog aligns its actions to the
+Buttons in a row stand `8px` apart and wrap. A section whose list can be searched and added to ends with one
+row of two equal halves, `Rechercher` with the search icon then `Ajouter` with the plus icon, each
+named in full for assistive tech (`Rechercher les protocoles`); alone, `Rechercher` keeps its left
+half, so the rows of a page line up. A footer that settles a dialog aligns its actions to the
 end, the confirmation last; on a phone they stack full width, the confirmation on top.
 
 ### Tabs
