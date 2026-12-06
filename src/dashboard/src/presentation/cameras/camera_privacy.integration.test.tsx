@@ -233,7 +233,7 @@ describe('CameraPrivacyView', () => {
     )
   })
 
-  it('render_ShouldLeadToConnexion_WhenAParkingCameraStreamNeverWorked', async () => {
+  it('render_ShouldLeadToGeneral_WhenAParkingCameraStreamNeverWorked', async () => {
     // Arrange
     fakeNetwork({ [RULES]: ok([]), [PRESETS]: ok({ presets: [], calibrated: true }) })
 
@@ -251,7 +251,7 @@ describe('CameraPrivacyView', () => {
     // Assert
     expect(
       await screen.findByText(
-        /^Positions réglables une fois son flux vidéo reçu : voir « Connexion »/,
+        /^Positions réglables une fois son flux vidéo reçu : voir « Général »/,
       ),
     ).toBeInTheDocument()
   })

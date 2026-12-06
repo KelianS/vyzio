@@ -52,7 +52,7 @@ async function raiseTheBrightness() {
 }
 
 describe('CameraImageView', () => {
-  it('CameraImageView_ShouldPointAtConnexionInsteadOfPiloting_WhenTheOrientationIsNotVerified', async () => {
+  it('CameraImageView_ShouldPointAtGeneralInsteadOfPiloting_WhenTheOrientationIsNotVerified', async () => {
     // Arrange
     const network = fakeNetwork({})
 
@@ -63,7 +63,7 @@ describe('CameraImageView', () => {
     expect(
       await screen.findByText(/L’orientation n’est pas disponible pour le moment/),
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Connexion' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Général' })).toHaveAttribute(
       'href',
       '/settings/cameras/camera-1/connection',
     )

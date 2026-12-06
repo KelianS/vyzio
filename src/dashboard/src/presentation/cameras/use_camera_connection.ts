@@ -36,7 +36,7 @@ type ConnectionDeps = Pick<
   'container' | 'hubContainer'
 >
 
-/** A camera's connection, read and drafted for its Connexion page. */
+/** A camera's connection, read and drafted for its Général tab. */
 export function useCameraConnection(camera: Camera, { container, hubContainer }: ConnectionDeps) {
   const { toast } = useToast()
   const [uido, dispatch] = useReducer(

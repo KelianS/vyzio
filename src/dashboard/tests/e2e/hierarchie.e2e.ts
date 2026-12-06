@@ -10,7 +10,7 @@ import { installFakeBackend, createFakeBackendState, makeFakeCamera } from './fi
  * screen added: putting up a titled frame is the spontaneous gesture.
  */
 const CAMERA_TABS = [
-  ['connection', 'Connexion'],
+  ['connection', 'Général'],
   ['privacy', 'Vie privée'],
   ['detection', 'Détection'],
   ['image', 'Image et pilotage'],

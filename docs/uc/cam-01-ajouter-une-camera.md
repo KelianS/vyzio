@@ -12,7 +12,7 @@
 - le propriétaire est connecté (UC-ACCESS-02) ;
 - la caméra est branchée sur le réseau de la maison.
 
-**Résultat en succès** : la caméra est créée, sa page est ouverte sur « Connexion », et elle entre en surveillance une fois son flux fonctionnel et les changements appliqués.
+**Résultat en succès** : la caméra est créée, sa page est ouverte sur « Général », et elle entre en surveillance une fois son flux fonctionnel et les changements appliqués.
 
 **Résultats en échec** :
 
@@ -38,7 +38,7 @@
 1. L'utilisateur ouvre l'ajout d'une caméra, depuis la liste des caméras des réglages ou depuis l'accueil tant qu'aucune caméra n'est ajoutée (CAM-62, UC-UI-01 A1), et lance la recherche ; la confirmation dit quelles plages d'adresses seront interrogées, et d'où vient chacune (CAM-29).
 2. Vyzio liste les candidats sous « Sur votre réseau », chacun avec son libellé de confiance et les signaux observés (CAM-30, CAM-31, CAM-32, CAM-34).
 3. L'utilisateur choisit un candidat prêt (CAM-37) ; l'écran suivant demande son nom et son compte, et il touche « Ajouter » (CAM-62).
-4. Vyzio crée la caméra de ce seul accès (CAM-62, CAM-26) et ouvre sa page sur « Connexion » (CAM-40, CAM-61).
+4. Vyzio crée la caméra de ce seul accès (CAM-62, CAM-26) et ouvre sa page sur « Général » (CAM-40, CAM-61).
 5. La page lance « Détecter automatiquement » et dit ce qui répond (UC-CAM-02).
 6. L'utilisateur règle ce qu'il veut ; le reste garde ses valeurs par défaut (CAM-06).
 7. Le flux fonctionnant, l'utilisateur applique les changements (UI-28) : la caméra entre en surveillance (CAM-05).

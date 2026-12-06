@@ -278,7 +278,7 @@ help trigger follows the name's last word. On a phone, the control's nature sets
 short control (a switch, a number) stands beside the name, on one row of a grouped list, the
 number field sized to its value and unit; a long one (a list, a text, a slider) goes under the
 name. A value always reads in full ink. A page lists its most common setting first; the rare ones go
-to `Avancé`, except on a camera's `Connexion`, which carries its address, account and protocols
+to `Avancé`, except on a camera's `Général`, which carries its address, account and protocols
 in place (CAM-61).
 
 **An inherited value reads by a lock beside its field**, never by a subtitle: only a setting with a
@@ -332,7 +332,7 @@ None stands in for another: no setting in help or technical details, no help in 
 
 **A settings page reads in one order**: its settings, the `Avancé` row, the removal, then the help
 questions. The `Avancé` page carries the bar's back button to the page it left, never the tabs of
-the thing it belongs to. The one page with no `Avancé` is a camera's `Connexion` (CAM-61).
+the thing it belongs to. The one page with no `Avancé` is a camera's `Général` (CAM-61).
 
 ### Help: three levels, not a manual
 

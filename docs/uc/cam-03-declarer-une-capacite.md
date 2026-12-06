@@ -9,7 +9,7 @@
 
 **Préalables** :
 
-- la caméra existe (UC-CAM-01) et sa page est ouverte sur « Connexion » (CAM-61) ;
+- la caméra existe (UC-CAM-01) et sa page est ouverte sur « Général » (CAM-61) ;
 - la détection automatique n'a pas trouvé la capacité voulue (CAM-12).
 
 **Résultat en succès** : la capacité a sa carte, sur le protocole choisi, vérifiée aussitôt (CAM-13) ; ou le protocole ajouté apparaît avec son état (CAM-22).
@@ -26,7 +26,7 @@
 | N1 | Ajouter une capacité | Nominal | L'utilisateur choisit d'ajouter une capacité |
 | A1 | Ajouter un protocole | Alternative | La capacité passe par un protocole que la caméra n'a pas encore |
 | A2 | Changer le protocole d'une capacité | Alternative | La capacité a déjà sa carte |
-| A3 | Retirer un protocole | Alternative | L'utilisateur retire un protocole dans « Connexion » |
+| A3 | Retirer un protocole | Alternative | L'utilisateur retire un protocole dans la liste « Connexion » |
 | E1 | Le retrait d'un protocole est refusé | Échec | Le protocole sert à une capacité, ou la page a des modifications non enregistrées |
 | E2 | La capacité ajoutée échoue au test | Échec | Le test réel de la capacité ne la prouve pas |
 
@@ -49,7 +49,7 @@
 
 ### A3 · Retirer un protocole
 
-1. L'utilisateur retire, dans « Connexion », un protocole qu'aucune capacité n'utilise (CAM-46).
+1. L'utilisateur retire, dans la liste « Connexion », un protocole qu'aucune capacité n'utilise (CAM-46).
 2. Vyzio le retire.
 
 ### E1 · Le retrait d'un protocole est refusé

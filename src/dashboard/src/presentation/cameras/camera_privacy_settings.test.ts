@@ -58,7 +58,7 @@ describe('buildPrivacySettings', () => {
     )
   })
 
-  it('buildPrivacySettings_ShouldGreyParkingAndPointToConnexion_WhenTheOrientationIsNotVerified', () => {
+  it('buildPrivacySettings_ShouldGreyParkingAndPointToGeneral_WhenTheOrientationIsNotVerified', () => {
     // Arrange & Act
     const setting = strategyOf(camera({ verifiedCapabilities: [] }), null)
 
@@ -68,7 +68,7 @@ describe('buildPrivacySettings', () => {
     )
   })
 
-  it('buildPrivacySettings_ShouldGreyParkingAndPointToConnexion_WhenTheOrientationIsSwitchedOff', () => {
+  it('buildPrivacySettings_ShouldGreyParkingAndPointToGeneral_WhenTheOrientationIsSwitchedOff', () => {
     // Arrange & Act
     const setting = strategyOf(camera({ ptzSupported: false }), null)
 

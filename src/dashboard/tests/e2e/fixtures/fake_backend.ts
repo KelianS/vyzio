@@ -38,7 +38,7 @@ export interface FakeCamera {
   detectedAt: string | null
 }
 
-/** A protocol the fake camera speaks, as the Connexion page reads it (ADR-04). */
+/** A protocol the fake camera speaks, as the Général tab reads it (ADR-04). */
 export interface FakeProtocol {
   protocol: string
   port: number | null

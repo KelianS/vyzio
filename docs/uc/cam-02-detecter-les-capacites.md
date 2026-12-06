@@ -9,7 +9,7 @@
 
 **Préalables** :
 
-- la caméra existe (UC-CAM-01) et sa page est ouverte sur « Connexion » (CAM-61).
+- la caméra existe (UC-CAM-01) et sa page est ouverte sur « Général » (CAM-61).
 
 **Résultat en succès** : les protocoles qui répondent sont gardés, le flux vidéo est choisi s'il manquait, et chaque capacité que la caméra prouve, ou qu'elle laisse à confirmer, a sa carte (CAM-23).
 
@@ -23,7 +23,7 @@
 | ID | Libellé | Type | Déclencheur |
 | --- | --- | --- | --- |
 | N1 | Détecter automatiquement | Nominal | L'utilisateur choisit « Détecter automatiquement », ou la page le lance à l'arrivée (UC-CAM-01 N1) |
-| A1 | Rechercher les protocoles seulement | Alternative | L'utilisateur choisit « Rechercher les protocoles » dans « Connexion » |
+| A1 | Rechercher les protocoles seulement | Alternative | L'utilisateur choisit « Rechercher les protocoles » sous la liste « Connexion » |
 | A2 | Une capacité reste à confirmer | Alternative | Un protocole répond avec le compte mais aucune lecture ne prouve la capacité |
 | E1 | La caméra ne liste pas ses flux en RTSP | Échec | Aucun protocole ne convient pour le flux vidéo faute de liste de flux |
 | E2 | Un protocole ne répond pas | Échec | Le protocole d'une capacité ne répond pas avec le compte |
@@ -40,7 +40,7 @@
 
 ### A1 · Rechercher les protocoles seulement
 
-1. L'utilisateur choisit « Rechercher les protocoles » sous les protocoles de « Connexion » (CAM-61).
+1. L'utilisateur choisit « Rechercher les protocoles » sous la liste « Connexion » de « Général » (CAM-61).
 2. Vyzio ajoute les protocoles habituels qui répondent et vérifie à nouveau ceux que la caméra a déjà, sans toucher à aucune capacité (CAM-43).
 
 ### A2 · Une capacité reste à confirmer

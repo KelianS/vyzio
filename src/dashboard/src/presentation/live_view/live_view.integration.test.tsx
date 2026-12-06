@@ -108,7 +108,7 @@ describe('LiveView', () => {
     vi.useRealTimers()
   })
 
-  it('LiveView_ShouldSayOrientationIsUnavailableAndPointAtConnexion_WhenTheCameraWouldRefuseTheMoves', () => {
+  it('LiveView_ShouldSayOrientationIsUnavailableAndPointAtGeneral_WhenTheCameraWouldRefuseTheMoves', () => {
     // Arrange
     const network = fakeNetwork({})
 
@@ -119,7 +119,7 @@ describe('LiveView', () => {
     expect(
       screen.getByText(/L’orientation n’est pas disponible pour le moment/),
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Connexion' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Général' })).toHaveAttribute(
       'href',
       '/settings/cameras/camera-1/connection',
     )
@@ -1464,7 +1464,7 @@ describe('LiveView layouts', () => {
     letTheControlsFade()
 
     // Act
-    fireEvent.focusIn(screen.getByRole('link', { name: 'Connexion' }))
+    fireEvent.focusIn(screen.getByRole('link', { name: 'Général' }))
 
     // Assert
     expect(screen.getByRole('button', { name: 'Quitter le plein écran' })).toBeInTheDocument()

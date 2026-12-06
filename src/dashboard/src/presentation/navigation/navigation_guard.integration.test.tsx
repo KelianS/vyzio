@@ -199,7 +199,7 @@ describe('NavigationGuard over the tabs of a camera', () => {
   })
   afterEach(() => restoreLayout())
 
-  /** A camera's settings open on Connexion with an edit not saved yet. */
+  /** A camera's settings open on Général with an edit not saved yet. */
   function editTheConnection() {
     fakeNetwork({})
     const { router } = renderScreen(
@@ -208,7 +208,7 @@ describe('NavigationGuard over the tabs of a camera', () => {
         <TabBar
           label="Réglages de la caméra"
           tabs={[
-            { to: `${CAMERA}/connection`, label: 'Connexion' },
+            { to: `${CAMERA}/connection`, label: 'Général' },
             { to: `${CAMERA}/privacy`, label: 'Vie privée' },
           ]}
         >

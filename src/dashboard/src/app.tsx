@@ -180,7 +180,7 @@ const router = createBrowserRouter([
                 // Carries the name of the open camera, and its tabs.
                 handle: OWN_HEADER,
                 children: [
-                  // A camera always opens on Connexion (CAM-61).
+                  // A camera always opens on Général (CAM-61).
                   { index: true, element: <Navigate to="connection" replace /> },
                   { path: 'connection', element: <CameraConnectionView /> },
                   { path: 'privacy', element: <CameraPrivacyView /> },

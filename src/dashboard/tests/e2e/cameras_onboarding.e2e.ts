@@ -24,7 +24,7 @@ const dvripOnlyCandidate = {
 }
 
 test.describe('AddCameraView', () => {
-  test('AddCameraView_ShouldLandOnConnexionAndFindTheStream_WhenTheUserFindsAndAddsACamera', async ({
+  test('AddCameraView_ShouldLandOnGeneralAndFindTheStream_WhenTheUserFindsAndAddsACamera', async ({
     page,
   }) => {
     await installFakeBackend(page, createFakeBackendState({ cameras: [] }))

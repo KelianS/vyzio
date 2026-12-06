@@ -65,7 +65,7 @@ test.describe('Capability to confirm', () => {
     await expect(page.getByText(/L’orientation n’est pas disponible pour le moment/)).toBeVisible()
     await expect(page.getByTitle('Haut')).toHaveCount(0)
 
-    await page.getByRole('link', { name: 'Connexion' }).click()
+    await page.getByRole('link', { name: 'Général' }).click()
     const orientation = page
       .getByRole('list', { name: 'Capacités' })
       .getByRole('listitem')

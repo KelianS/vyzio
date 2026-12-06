@@ -34,7 +34,7 @@ export function cameraMark(camera: CameraStatusFacts): StatusMarkState {
 /** Whether the camera is watched yet, and what it waits for otherwise (ADR-04). */
 export const SurveillanceEntry = {
   Watched: 'watched',
-  /** Its stream never worked: the way forward is its Connexion tab. */
+  /** Its stream never worked: the way forward is its Général tab. */
   AwaitsStream: 'awaits_stream',
   /** Its stream works, surveillance has not taken it in: the way forward is the restart trigger. */
   AwaitsRestart: 'awaits_restart',

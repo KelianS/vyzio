@@ -6,7 +6,7 @@ import {
   makeFakeProtocol,
 } from './fixtures/fake_backend'
 
-/** The camera's Connexion tab, where its access and its protocols sit. */
+/** The camera's Général tab, where its access and its protocols sit. */
 async function openConnection(page: Page) {
   await page.goto('/settings/cameras/camera-1/connection')
 }

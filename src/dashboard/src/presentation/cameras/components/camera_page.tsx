@@ -11,7 +11,7 @@ import { Loading } from '../../../common/components/loading'
 
 // The pages of one camera, each the twin of an installation page one notch lower (UI-08).
 const CAMERA_PAGES = [
-  { slug: 'connection', label: 'Connexion' },
+  { slug: 'connection', label: 'Général' },
   { slug: 'privacy', label: 'Vie privée' },
   { slug: 'detection', label: 'Détection' },
   { slug: 'image', label: 'Image et pilotage' },

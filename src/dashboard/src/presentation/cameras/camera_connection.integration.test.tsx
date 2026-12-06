@@ -128,7 +128,7 @@ function connectionTab(shown = camera) {
   }
 }
 
-/** The Connexion tab, where the camera's access and its protocols sit in place. */
+/** The Général tab, where the camera's access and its protocols sit in place. */
 function renderConnection(shown = camera) {
   return renderScreen(<CameraConnectionView />, connectionTab(shown))
 }
