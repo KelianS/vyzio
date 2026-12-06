@@ -5,6 +5,7 @@ import { makeProfile, makeProfilePhoto } from '../../testing/profile_fixture'
 import { failure, fakeNetwork, ok } from '../../testing/fake_network'
 import { renderScreen } from '../../testing/render_screen'
 import { PersonPhotosView } from './person_photos.component'
+import { PersonPhotosAdvancedView } from './person_photos_advanced.component'
 
 const PHOTOS = 'GET /api/profiles/person-1/photos'
 const UPLOAD = 'POST /api/profiles/person-1/photos'
@@ -15,6 +16,11 @@ const PHOTOS_TAB = {
   path: '/settings/face-recognition/:profileId/photos',
   url: '/settings/face-recognition/person-1/photos',
   outletContext: { person: makeProfile(), reload: () => undefined },
+}
+
+const PHOTOS_ADVANCED = {
+  path: '/settings/face-recognition/:profileId/photos/advanced',
+  url: '/settings/face-recognition/person-1/photos/advanced',
 }
 
 /** The one photo of the gallery, apart from the page's other rows. */
@@ -160,25 +166,10 @@ describe('PersonPhotosView', () => {
     expect(screen.queryByRole('button', { name: 'Réessayer' })).not.toBeInTheDocument()
   })
 
-  it('AdvancedFold_ShouldOfferToTakeEveryPhotoBackInPlace_WhenTheUserOpensIt', async () => {
-    // Arrange
-    fakeNetwork({ [PHOTOS]: ok([]) })
-    const { router } = renderScreen(<PersonPhotosView />, PHOTOS_TAB)
-    const fold = await screen.findByText('Avancé')
-
-    // Act
-    await userEvent.click(fold)
-
-    // Assert
-    expect(screen.getByRole('button', { name: 'Reprendre toutes les photos' })).toBeVisible()
-    expect(router.state.location.pathname).toBe('/settings/face-recognition/person-1/photos')
-  })
-
   it('onResync_ShouldSayHowManyPhotosWereTakenBack_WhenTheUserConfirms', async () => {
     // Arrange
     fakeNetwork({ [PHOTOS]: ok([]), [RESYNC]: ok({ synced: 4 }) })
-    renderScreen(<PersonPhotosView />, PHOTOS_TAB)
-    await userEvent.click(await screen.findByText('Avancé'))
+    renderScreen(<PersonPhotosAdvancedView />, PHOTOS_ADVANCED)
     await userEvent.click(screen.getByRole('button', { name: 'Reprendre toutes les photos' }))
 
     // Act

@@ -45,10 +45,9 @@ test.describe('Navigation', () => {
     await rubrics.getByRole('link', { name: /Matériel/ }).click()
     await expect(page.getByRole('heading', { name: 'Matériel' })).toBeVisible()
 
-    // The niche one is folded, not hidden: Avancé leads to the technical interface's own page.
-    await page.locator('summary', { hasText: /^Avancé/ }).click()
-    await page.getByRole('link', { name: /Interface technique/ }).click()
-    await expect(page).toHaveURL('/settings/hardware/technical-interface')
+    // The niche one is put deep, not hidden: the technical interface is the Avancé row's destination.
+    await page.getByRole('link', { name: /Avancé/ }).click()
+    await expect(page).toHaveURL('/settings/hardware/advanced')
     await expect(
       page
         .getByRole('status', { name: 'Chargement de Frigate…' })
@@ -78,8 +77,7 @@ test.describe('Navigation', () => {
     await page.getByRole('link', { name: /Porte d’entrée/ }).click()
     await expect(page).toHaveURL('/settings/cameras/camera-1/connection')
 
-    // Avancé and the protocol open where they stand: no page is added under the camera (UI-25).
-    await page.locator('summary', { hasText: /^Avancé/ }).click()
+    // The protocol opens where it stands: no page is added under the camera (CAM-61).
     const rtsp = page
       .getByRole('region', { name: 'Protocoles' })
       .getByRole('listitem')
@@ -104,7 +102,6 @@ test.describe('Navigation', () => {
     await bar.getByRole('link', { name: 'Réglages' }).click()
     await page.getByRole('link', { name: /Caméras/ }).click()
     await page.getByRole('link', { name: /Porte d’entrée/ }).click()
-    await page.locator('summary', { hasText: /^Avancé/ }).click()
     await page
       .getByRole('region', { name: 'Protocoles' })
       .getByRole('heading', { name: 'RTSP' })
