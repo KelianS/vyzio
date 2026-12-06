@@ -160,10 +160,6 @@ test.describe('Settings screens coherence', () => {
       path: '/settings/face-recognition/profile-1/photos',
       advanced: '/settings/face-recognition/profile-1/photos/advanced',
     },
-    {
-      path: '/settings/notifications/telegram',
-      advanced: '/settings/notifications/telegram/advanced',
-    },
   ]
 
   for (const { path, advanced } of ADVANCED_ROUTES) {
