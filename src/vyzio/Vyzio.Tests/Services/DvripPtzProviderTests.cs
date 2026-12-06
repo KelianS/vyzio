@@ -708,8 +708,9 @@ internal sealed class FakeDvripCamera : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         await _stop.CancelAsync();
-        _listener.Stop();
+        // Stopped only once the loop ended: an accept on a stopped listener throws "Not listening", not a cancellation.
         await _loop;
+        _listener.Stop();
         _stop.Dispose();
     }
 
