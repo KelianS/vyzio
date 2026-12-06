@@ -13,7 +13,7 @@ export function AccessCard({
   username: string
   settings: SettingDeclaration[]
 }) {
-  // The password never shows here: only what identifies the camera does.
+  // What is typed, saved or not, so the line never contradicts the draft bar; never the password.
   const summary = [host, username].filter((part) => part !== '').join(' · ')
 
   return (

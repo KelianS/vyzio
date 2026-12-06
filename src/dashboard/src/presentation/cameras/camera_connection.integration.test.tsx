@@ -160,7 +160,7 @@ async function optionsOf(title: string) {
   return card
 }
 
-/** A protocol's card in the Protocoles list, opened in place. */
+/** A protocol's card in the Connexion list, opened in place. */
 async function protocolCard(name: string) {
   const protocols = within(await screen.findByRole('region', { name: 'Connexion' }))
   const heading = protocols.getByRole('heading', { name })
@@ -349,6 +349,23 @@ describe('CameraConnectionView', () => {
     expect(access.getByLabelText('Identifiant')).toBeVisible()
     expect(access.getByLabelText('Mot de passe')).toBeVisible()
     expect(router.state.location.pathname).toBe('/settings/cameras/camera-1/connection')
+  })
+
+  it('AccessCard_ShouldNameTheTypedAddress_WhenTheUserChangesItBeforeSaving', async () => {
+    // Arrange
+    connectionNetwork({ [BINDINGS]: ok([rtspStream]) })
+    renderConnection()
+    const heading = await screen.findByRole('heading', { name: 'Adresse et identifiants' })
+    await userEvent.click(heading)
+    const access = within(heading.closest('li') as HTMLElement)
+
+    // Act
+    await userEvent.clear(access.getByLabelText('Adresse'))
+    await userEvent.type(access.getByLabelText('Adresse'), '192.168.1.51')
+
+    // Assert
+    expect(access.getByText('192.168.1.51')).toBeVisible()
+    expect(access.queryByText('192.168.1.10')).not.toBeInTheDocument()
   })
 
   it('CameraConnectionView_ShouldReadConnexionBeforeTheCapabilities_WhenTheTabOpens', async () => {

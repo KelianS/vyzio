@@ -94,8 +94,8 @@ export function CameraConnectionView() {
           <ConnectionList
             access={
               <AccessCard
-                host={draft.saved.host}
-                username={draft.saved.username}
+                host={draft.values.host}
+                username={draft.values.username}
                 settings={access}
               />
             }
