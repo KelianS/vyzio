@@ -24,21 +24,31 @@ export function buildPlayingClipPresenter({
   dispatch,
   toast,
 }: PlayingClipPresenterContext) {
+  // The read for « Corriger » on its way; closing the sheet forgets it, so its answer opens nothing.
+  let identityRead: object | null = null
+
   return {
     onOpenActions() {
       dispatch({ type: 'SHEET_OPENED', sheet: 'actions' })
     },
     // The people come first: the sheet opens on the whole list, never on half of it.
     async onOpenIdentity(): Promise<void> {
+      if (identityRead) return
+      const read = {}
+      identityRead = read
       try {
         const profiles = await container.getProfiles.execute()
+        if (identityRead !== read) return
         dispatch({ type: 'PROFILES_LOADED', profiles })
         dispatch({ type: 'SHEET_OPENED', sheet: 'identity' })
       } catch (e) {
-        toastError(toast, toAppError(e))
+        if (identityRead === read) toastError(toast, toAppError(e))
+      } finally {
+        if (identityRead === read) identityRead = null
       }
     },
     onCloseSheet() {
+      identityRead = null
       dispatch({ type: 'SHEET_CLOSED' })
     },
 
@@ -54,6 +64,7 @@ export function buildPlayingClipPresenter({
     },
 
     onAskDelete(eventId: string) {
+      identityRead = null
       dispatch({ type: 'DELETE_ASKED', eventId })
     },
     onDismissDelete() {

@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen, within } from '@testing-library/react'
+import { act, fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { makeDetectionEvent } from '../../testing/detection_fixture'
 import { makeProfile } from '../../testing/profile_fixture'
-import { failure, fakeNetwork, late, ok } from '../../testing/fake_network'
+import { failure, fakeNetwork, held, ok } from '../../testing/fake_network'
 import { renderScreen } from '../../testing/render_screen'
 import { PlayingClip } from './playing_clip.component'
 
@@ -57,22 +57,41 @@ describe('PlayingClip', () => {
 
   it('onOpenIdentity_ShouldOpenOnTheWholeListOfPeople_WhenTheirReadAnswers', async () => {
     // Arrange
-    fakeNetwork({
-      'GET /api/profiles': late(ok([makeProfile({ id: 'profile-1', name: 'Alex' })]), 50),
-    })
+    const people = held(ok([makeProfile({ id: 'profile-1', name: 'Alex' })]))
+    fakeNetwork({ 'GET /api/profiles': people.answer })
     renderPlayingClip()
     const actions = await openTheMenu()
-
-    // Act
     await userEvent.click(
       within(actions).getByRole('button', { name: 'Corriger la reconnaissance' }),
     )
     const before = screen.queryByRole('dialog', { name: 'Qui est-ce ?' })
+
+    // Act
+    people.release()
     const identity = await screen.findByRole('dialog', { name: 'Qui est-ce ?' })
 
     // Assert
     expect(before).not.toBeInTheDocument()
     expect(within(identity).getByRole('button', { name: /Alex/ })).toBeInTheDocument()
+  })
+
+  it('onOpenIdentity_ShouldOpenNothingAndReadOnce_WhenTheMenuClosesBeforeThePeopleAnswer', async () => {
+    // Arrange
+    const people = held(ok([makeProfile({ id: 'profile-1', name: 'Alex' })]))
+    const network = fakeNetwork({ 'GET /api/profiles': people.answer })
+    renderPlayingClip()
+    const actions = await openTheMenu()
+    const correct = within(actions).getByRole('button', { name: 'Corriger la reconnaissance' })
+    await userEvent.click(correct)
+    await userEvent.click(correct)
+    await userEvent.keyboard('{Escape}')
+
+    // Act
+    await act(async () => people.release())
+
+    // Assert
+    expect(screen.queryByRole('dialog', { name: 'Qui est-ce ?' })).not.toBeInTheDocument()
+    expect(network.sent.filter((sent) => sent.route === 'GET /api/profiles')).toHaveLength(1)
   })
 
   it('onCorrect_ShouldSayTheCorrectionFailedAndChangeNothing_WhenTheBackendRefuses', async () => {
