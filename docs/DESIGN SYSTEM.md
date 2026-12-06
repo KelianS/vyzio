@@ -12,7 +12,9 @@ The Vyzio Hub must feel calm, readable and domestic, never like an expert NVR to
 interface where the cameras come first, their state reads at a glance from one mark, each view has
 one main action, and everything else stays neutral. Rare settings sit in depth, out of the everyday
 path and never naming the engine underneath (product principle 2). Less is the default: a word, a
-subtitle or a frame is added only when it carries something the user acts on.
+subtitle or a frame is added only when it carries something the user acts on; the one subtitle
+that is no exception names what its line holds (a camera's address and account, never the
+password, UI-31).
 
 ## Palette
 
@@ -156,6 +158,9 @@ is no navigation bar** ([SPECS](SPECS.md) UI-29).
   size. A page about
   one thing (a camera) adds the thing's status mark beside its title, and may carry one icon button
   on the right for that thing (a camera's gear, the filter of `Détections`).
+- **A settings page also carries `Fermer`** (UI-29): a cross at the far right, drawn as the back
+  button, after the page's own icon button. It is the settings' way out, not an action on the page's
+  object, and goes through the same questions as leaving them by the back button (UI-15).
 - **It never slides with the pages.** When the page changes, only its contents move, vertically: the
   old ones rise out as the new ones come up from below.
 - **The alert slot** (UI-30): the bar grows downwards, its height springing to make room for an
@@ -219,7 +224,10 @@ Two kinds of action, no intermediate style:
   page, after the `Avancé` row, alone on its line; solid only on its confirmation's button.
 - **Text**: the way out of a sheet or a dialog (`Annuler`), a label with no fill.
 
-Buttons in a row stand `8px` apart and wrap. A footer that settles a dialog aligns its actions to the
+Buttons in a row stand `8px` apart and wrap. A section whose list can be searched and added to ends with one
+row of two equal halves, `Rechercher` with the search icon then `Ajouter` with the plus icon, each
+named in full for assistive tech (`Rechercher les protocoles`); alone, `Rechercher` keeps its left
+half, so the rows of a page line up. A footer that settles a dialog aligns its actions to the
 end, the confirmation last; on a phone they stack full width, the confirmation on top.
 
 ### Tabs
@@ -275,7 +283,8 @@ help trigger follows the name's last word. On a phone, the control's nature sets
 short control (a switch, a number) stands beside the name, on one row of a grouped list, the
 number field sized to its value and unit; a long one (a list, a text, a slider) goes under the
 name. A value always reads in full ink. A page lists its most common setting first; the rare ones go
-to `Avancé`.
+to `Avancé`, except on a camera's `Général`, which carries its address, account and protocols
+in place (CAM-61).
 
 **An inherited value reads by a lock beside its field**, never by a subtitle: only a setting with a
 real parent value has one (a camera's duration follows the whole installation's); a setting with no
@@ -301,15 +310,17 @@ the reason.
 
 ### Cards
 
-A thing the user checks or sets, opened from its row (a capability) or its page (a channel, a
-protocol), reads as **a card sharing one anatomy**; on a page of its own, the title and its mark sit
+A thing the user checks or sets, opened from its row (a capability, a protocol) or its page (a
+channel), reads as **a card sharing one anatomy**; on a page of its own, the title and its mark sit
 in the bar:
 **title** with its mark · _state line_ · _settings_ · **actions**.
 
 - **The title** is the plain name of the thing, never a protocol or a technical acronym.
 - **The state line** appears only for an exception: it justifies the mark (principle 4) and says what
   to do next, with the diagnostic line when the failure carries one.
-- **The settings** are declared rows behind the card's own `Options` fold, closed by default.
+- **The settings** are declared rows behind the card's own `Options` fold, closed by default. A
+  card that is only its settings (a camera's address and account) opens straight onto them, without
+  `Options`, and names them in its subtitle (UI-31).
 - **The actions** close the card in one row, the check first.
 
 **No dead control**: a control is offered only while what it drives works; otherwise one short line
@@ -317,18 +328,18 @@ takes its place, naming as a link the page where it is fixed.
 
 ### Folds
 
-| Fold                 | Where                                                                                                                   | Holds                                         |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `Options`            | Inside a card, closed                                                                                                   | That card's settings                          |
-| `Avancé`             | A row ending the page's settings, opening its own page titled `Avancé`, or straight the one screen that page would hold | Rare settings: a position, not a mode (UI-09) |
-| Help question        | Last on the page, closed                                                                                                | Task help (§ Help)                            |
-| `Détails techniques` | The end of an error or a card, closed                                                                                   | Figures for support (§ Technical details)     |
+| Fold                 | Where                                                                                                                   | Holds                                                                                      |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `Options`            | Inside a card, closed                                                                                                   | That card's settings, except a card that is only its settings: it opens straight onto them |
+| `Avancé`             | A row ending the page's settings, opening its own page titled `Avancé`, or straight the one screen that page would hold | Rare settings: a position, not a mode (UI-09)                                              |
+| Help question        | Last on the page, closed                                                                                                | Task help (§ Help)                                                                         |
+| `Détails techniques` | The end of an error or a card, closed                                                                                   | Figures for support (§ Technical details)                                                  |
 
 None stands in for another: no setting in help or technical details, no help in `Avancé`.
 
 **A settings page reads in one order**: its settings, the `Avancé` row, the removal, then the help
 questions. The `Avancé` page carries the bar's back button to the page it left, never the tabs of
-the thing it belongs to.
+the thing it belongs to. The one page with no `Avancé` is a camera's `Général` (CAM-61).
 
 ### Help: three levels, not a manual
 

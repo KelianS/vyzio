@@ -9,7 +9,7 @@
 
 **Préalables** :
 
-- la caméra existe et sa page est ouverte sur « Connexion » (CAM-61).
+- la caméra existe et sa page est ouverte sur « Général » (CAM-61).
 
 **Résultat en succès** : la carte vérifiée dit « Fonctionne » (CAM-21), et le protocole vérifié « Accessible » (CAM-22).
 
@@ -24,7 +24,7 @@
 | --- | --- | --- | --- |
 | N1 | Vérifier la carte du flux vidéo | Nominal | L'utilisateur vérifie la carte du flux vidéo |
 | A1 | Vérifier une ligne de flux | Alternative | L'utilisateur vérifie une seule ligne de flux |
-| A2 | Vérifier un protocole | Alternative | L'utilisateur vérifie un protocole dans Avancé |
+| A2 | Vérifier un protocole | Alternative | L'utilisateur vérifie un protocole dans la liste « Connexion » |
 | A3 | Vérifier une autre capacité | Alternative | L'utilisateur vérifie la carte d'une autre capacité |
 | E1 | La capacité échoue | Échec | La vérification ne prouve pas la capacité |
 | E2 | Le flux vidéo ne répond pas | Échec | La vérification du flux vidéo échoue |

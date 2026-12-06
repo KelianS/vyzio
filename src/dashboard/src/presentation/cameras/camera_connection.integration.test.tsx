@@ -13,8 +13,6 @@ import {
 import { failure, fakeNetwork, late, ok } from '../../testing/fake_network'
 import { renderScreen } from '../../testing/render_screen'
 import { CameraConnectionView } from './camera_connection.component'
-import { CameraConnectionAdvancedView } from './camera_connection_advanced.component'
-import { CameraProtocolView } from './camera_protocol.component'
 import { TESTS_SUSPENDED } from './cameras.formatters'
 import { NO_PROTOCOL_YET } from './protocol_labels'
 import {
@@ -130,13 +128,9 @@ function connectionTab(shown = camera) {
   }
 }
 
-/** The Avancé page of the same camera's Connexion: its access and its protocols. */
-function advancedPage(shown = camera) {
-  return {
-    path: '/settings/cameras/:cameraId/connection/advanced',
-    url: '/settings/cameras/camera-1/connection/advanced',
-    outletContext: shown,
-  }
+/** The Général tab, where the camera's access and its protocols sit in place. */
+function renderConnection(shown = camera) {
+  return renderScreen(<CameraConnectionView />, connectionTab(shown))
 }
 
 async function capabilityCards() {
@@ -144,16 +138,11 @@ async function capabilityCards() {
 }
 
 async function protocolRows() {
-  return within(await screen.findByRole('region', { name: 'Protocoles' })).getAllByRole('listitem')
-}
-
-/** The page of one protocol of the same camera, under its Avancé. */
-function protocolTab(protocol: string, shown = camera) {
-  return {
-    path: '/settings/cameras/:cameraId/connection/advanced/protocols/:protocol',
-    url: `/settings/cameras/camera-1/connection/advanced/protocols/${protocol}`,
-    outletContext: shown,
-  }
+  // The address and account come first in the list; the protocols follow.
+  const rows = within(await screen.findByRole('region', { name: 'Connexion' })).getAllByRole(
+    'listitem',
+  )
+  return rows.slice(1)
 }
 
 async function cardOf(title: string) {
@@ -171,10 +160,20 @@ async function optionsOf(title: string) {
   return card
 }
 
-/** A protocol's page, once its title names it. */
-async function protocolBox(name: string) {
-  await screen.findByRole('heading', { level: 1, name })
-  return within(document.body)
+/** A protocol's card in the Connexion list, opened in place. */
+async function protocolCard(name: string) {
+  const protocols = within(await screen.findByRole('region', { name: 'Connexion' }))
+  const heading = protocols.getByRole('heading', { name })
+  const card = heading.closest('details') as HTMLDetailsElement
+  if (!card.open) await userEvent.click(heading)
+  return within(heading.closest('li') as HTMLElement)
+}
+
+/** A protocol's card opened on its Options: its port and its account. */
+async function protocolOptions(name: string) {
+  const card = await protocolCard(name)
+  await userEvent.click(card.getByText('Options'))
+  return card
 }
 
 async function renameTheCamera() {
@@ -239,7 +238,7 @@ describe('CameraConnectionView', () => {
     // Assert
     expect(
       await screen.findByText(
-        'Caméra injoignable : vérifiez l’adresse et le compte de la caméra dans Avancé, puis les options du flux vidéo.',
+        'Caméra injoignable : vérifiez l’adresse et le compte de la caméra dans Adresse et identifiants, puis les options du flux vidéo.',
       ),
     ).toBeInTheDocument()
     expect(screen.getByText('Aucun service joignable sur le port 554.')).toBeVisible()
@@ -293,7 +292,7 @@ describe('CameraConnectionView', () => {
     expect(orientation).not.toHaveTextContent('ONVIF')
   })
 
-  it('onLoad_ShouldListEachProtocolOnceWithItsStateLeadingToItsPage_WhenTheCameraSpeaksSeveral', async () => {
+  it('onLoad_ShouldListEachProtocolOnceWithItsStateAsACard_WhenTheCameraSpeaksSeveral', async () => {
     // Arrange
     connectionNetwork({
       [BINDINGS]: ok([rtspStream, ptzCapability]),
@@ -304,17 +303,140 @@ describe('CameraConnectionView', () => {
     })
 
     // Act
-    renderScreen(<CameraConnectionAdvancedView />, advancedPage())
+    renderConnection()
 
     // Assert
     const [rtspBox, onvifBox] = await protocolRows()
     expect(within(rtspBox).getByRole('img', { name: 'Accessible' })).toBeInTheDocument()
-    expect(onvifBox).toHaveTextContent('ONVIF Pas encore vérifié')
-    expect(within(onvifBox).getByRole('link')).toHaveAttribute(
-      'href',
-      '/settings/cameras/camera-1/connection/advanced/protocols/onvif',
-    )
+    expect(within(onvifBox).getByRole('heading', { name: 'ONVIF' })).toBeVisible()
+    expect(within(onvifBox).getByText('Pas encore vérifié')).toBeVisible()
+    expect(within(onvifBox).queryByRole('link')).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Chemin du flux')).not.toBeInTheDocument()
+  })
+
+  it('CameraConnectionView_ShouldNameTheAddressAndAccountOnAClosedLineAboveTheProtocols_WhenTheTabOpens', async () => {
+    // Arrange
+    connectionNetwork({ [BINDINGS]: ok([rtspStream]) })
+
+    // Act
+    renderConnection(makeCamera({ username: 'utilisateur' }))
+
+    // Assert
+    const connection = within(await screen.findByRole('region', { name: 'Connexion' }))
+    await connection.findByRole('heading', { name: 'RTSP' })
+    const [access, rtspBox] = connection.getAllByRole('listitem')
+    expect(within(access).getByRole('heading', { name: 'Adresse et identifiants' })).toBeVisible()
+    expect(within(access).getByText('192.168.1.10 · utilisateur')).toBeVisible()
+    expect(within(access).getByLabelText('Adresse')).not.toBeVisible()
+    expect(within(rtspBox).getByRole('heading', { name: 'RTSP' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Rechercher les protocoles' })).toBeVisible()
+    expect(screen.queryByText('Avancé')).not.toBeInTheDocument()
+    expect(screen.queryByText('Accès')).not.toBeInTheDocument()
+  })
+
+  it('AccessCard_ShouldOpenInPlaceOnTheAddressAndAccount_WhenTheUserOpensIt', async () => {
+    // Arrange
+    connectionNetwork({ [BINDINGS]: ok([rtspStream]) })
+    const { router } = renderConnection()
+    const heading = await screen.findByRole('heading', { name: 'Adresse et identifiants' })
+
+    // Act
+    await userEvent.click(heading)
+
+    // Assert
+    const access = within(heading.closest('li') as HTMLElement)
+    expect(access.getByLabelText('Adresse')).toBeVisible()
+    expect(access.getByLabelText('Identifiant')).toBeVisible()
+    expect(access.getByLabelText('Mot de passe')).toBeVisible()
+    expect(router.state.location.pathname).toBe('/settings/cameras/camera-1/connection')
+  })
+
+  it('AccessCard_ShouldNameTheTypedAddress_WhenTheUserChangesItBeforeSaving', async () => {
+    // Arrange
+    connectionNetwork({ [BINDINGS]: ok([rtspStream]) })
+    renderConnection()
+    const heading = await screen.findByRole('heading', { name: 'Adresse et identifiants' })
+    await userEvent.click(heading)
+    const access = within(heading.closest('li') as HTMLElement)
+
+    // Act
+    await userEvent.clear(access.getByLabelText('Adresse'))
+    await userEvent.type(access.getByLabelText('Adresse'), '192.168.1.51')
+
+    // Assert
+    expect(access.getByText('192.168.1.51')).toBeVisible()
+    expect(access.queryByText('192.168.1.10')).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['Rechercher les protocoles', 'Ajouter un protocole'],
+    ['Rechercher les capacités', 'Ajouter une capacité'],
+  ])(
+    'SectionActions_ShouldEndTheSectionWithRechercherThenAjouter_WhenSomethingIsLeftToAdd (%s)',
+    async (searchName, addName) => {
+      // Arrange
+      connectionNetwork({ [BINDINGS]: ok([rtspStream]), [PROTOCOLS]: ok([rtsp, onvif]) })
+
+      // Act
+      renderConnection()
+
+      // Assert
+      const add = await screen.findByRole('button', { name: addName })
+      const search = screen.getByRole('button', { name: searchName })
+      expect(search).toHaveTextContent('Rechercher')
+      expect(add).toHaveTextContent('Ajouter')
+      expect(search.compareDocumentPosition(add)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    },
+  )
+
+  it('CameraConnectionView_ShouldReadConnexionBeforeTheCapabilities_WhenTheTabOpens', async () => {
+    // Arrange
+    connectionNetwork({ [BINDINGS]: ok([rtspStream]) })
+
+    // Act
+    renderConnection()
+
+    // Assert
+    const connection = await screen.findByRole('region', { name: 'Connexion' })
+    const capabilities = screen.getByRole('region', { name: 'Capacités' })
+    expect(connection.compareDocumentPosition(capabilities)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+
+  it.each([
+    ['Injoignable', 'unreachable' as const],
+    ['Pas encore vérifié', null],
+  ])(
+    'ProtocolCard_ShouldStayClosedUnderItsMarkAndWord_WhenTheProtocolIs (%s)',
+    async (word, status) => {
+      // Arrange
+      connectionNetwork({
+        [BINDINGS]: ok([rtspStream]),
+        [PROTOCOLS]: ok([rtsp, protocolRow({ protocol: 'onvif', effectivePort: 2020, status })]),
+      })
+
+      // Act
+      renderConnection()
+
+      // Assert
+      const [, onvifBox] = await protocolRows()
+      expect(within(onvifBox).getByText(word)).toBeVisible()
+      expect((onvifBox.querySelector('details') as HTMLDetailsElement).open).toBe(false)
+    },
+  )
+
+  it('ProtocolCard_ShouldUnfoldInPlace_WhenTheUserOpensAProtocol', async () => {
+    // Arrange
+    connectionNetwork({ [BINDINGS]: ok([rtspStream]) })
+    const { router } = renderConnection()
+    const [rtspBox] = await protocolRows()
+
+    // Act
+    await userEvent.click(within(rtspBox).getByRole('heading', { name: 'RTSP' }))
+
+    // Assert
+    expect(within(rtspBox).getByRole('button', { name: 'Vérifier' })).toBeVisible()
+    expect((rtspBox.querySelector('details') as HTMLDetailsElement).open).toBe(true)
+    expect(router.state.location.pathname).toBe('/settings/cameras/camera-1/connection')
   })
 
   it('onLoad_ShouldShowEachStreamAsALineNamedByItsQuality_WhenTheStreamGoesOverRtsp', async () => {
@@ -441,7 +563,7 @@ describe('CameraConnectionView', () => {
     connectionNetwork({ [BINDINGS]: ok([rtspStream]), [PROTOCOLS]: failure(500) })
 
     // Act
-    renderScreen(<CameraConnectionAdvancedView />, advancedPage())
+    renderConnection()
 
     // Assert
     expect(
@@ -460,11 +582,8 @@ describe('CameraConnectionView', () => {
         }),
       ),
     })
-    renderScreen(
-      <CameraProtocolView />,
-      protocolTab('rtsp', makeCamera({ status: 'offline', connected: false })),
-    )
-    const box = await protocolBox('RTSP')
+    renderConnection(makeCamera({ status: 'offline', connected: false }))
+    const box = await protocolCard('RTSP')
 
     // Act
     await userEvent.click(box.getByRole('button', { name: 'Vérifier' }))
@@ -492,8 +611,8 @@ describe('CameraConnectionView', () => {
       [CAMERAS]: ok([]),
       [STATS]: ok(null),
     })
-    renderScreen(<CameraProtocolView />, protocolTab('rtsp'))
-    const box = await protocolBox('RTSP')
+    renderConnection()
+    const box = await protocolOptions('RTSP')
     await userEvent.clear(box.getByLabelText('Port'))
     await userEvent.type(box.getByLabelText('Port'), '8554')
     await userEvent.tab()
@@ -530,10 +649,10 @@ describe('CameraConnectionView', () => {
     expect(stream).toHaveTextContent('Flux vidéoEn échec')
     expect(stream).not.toHaveTextContent('Hors ligne')
     expect(stream).toHaveTextContent(
-      'Vyzio ne reçoit pas les images : vérifiez l’adresse et le compte de la caméra dans Avancé, puis les options du flux vidéo.',
+      'Vyzio ne reçoit pas les images : vérifiez l’adresse et le compte de la caméra dans Adresse et identifiants, puis les options du flux vidéo.',
     )
     expect(orientation.getByRole('button', { name: 'Vérifier' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Détecter automatiquement' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Rechercher les capacités' })).toBeDisabled()
   })
 
   it('onVerifyCapability_ShouldTestTheSavedProtocolAgain_WhenTheUserChecksACapability', async () => {
@@ -632,7 +751,7 @@ describe('CameraConnectionView', () => {
     network.answer(BINDINGS, failure(500))
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: 'Détecter automatiquement' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Rechercher les capacités' }))
 
     // Assert
     expect(
@@ -650,7 +769,7 @@ describe('CameraConnectionView', () => {
     renderScreen(<CameraConnectionView />, connectionTab())
 
     // Act
-    await userEvent.click(await screen.findByRole('button', { name: 'Détecter automatiquement' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Rechercher les capacités' }))
 
     // Assert
     const toasts = screen.getByRole('region', { name: 'Notifications' })
@@ -671,7 +790,7 @@ describe('CameraConnectionView', () => {
     renderScreen(<CameraConnectionView />, connectionTab())
 
     // Act
-    await userEvent.click(await screen.findByRole('button', { name: 'Détecter automatiquement' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Rechercher les capacités' }))
 
     // Assert
     const toasts = screen.getByRole('region', { name: 'Notifications' })
@@ -696,7 +815,9 @@ describe('CameraConnectionView', () => {
     )
 
     // Assert
-    expect(await screen.findByRole('button', { name: 'Détection…' })).toBeDisabled()
+    const search = await screen.findByRole('button', { name: 'Rechercher les capacités' })
+    await waitFor(() => expect(search).toHaveTextContent('Recherche…'))
+    expect(search).toBeDisabled()
     expect(network.sent.filter((request) => request.route === DETECT)).toHaveLength(1)
   })
 
@@ -708,7 +829,7 @@ describe('CameraConnectionView', () => {
     renderScreen(<CameraConnectionView />, connectionTab())
 
     // Assert
-    expect(await screen.findByRole('button', { name: 'Détecter automatiquement' })).toBeEnabled()
+    expect(await screen.findByRole('button', { name: 'Rechercher les capacités' })).toBeEnabled()
     expect(network.sent).not.toContainEqual(expect.objectContaining({ route: DETECT }))
   })
 
@@ -967,7 +1088,7 @@ describe('CameraConnectionView', () => {
         protocolRow({ protocol: 'onvif', port: 2020, effectivePort: 2020 }),
       ),
     })
-    renderScreen(<CameraConnectionAdvancedView />, advancedPage())
+    renderConnection()
     await userEvent.click(await screen.findByRole('button', { name: 'Ajouter un protocole' }))
     const form = within(screen.getByRole('group', { name: 'Ajouter un protocole' }))
     await userEvent.type(form.getByRole('spinbutton', { name: 'Port' }), '2020')
@@ -988,7 +1109,7 @@ describe('CameraConnectionView', () => {
   it('onOpenProtocolForm_ShouldSayTheSpecificAccountStaysOnTheNetwork_WhenTheUserSwitchesItOn', async () => {
     // Arrange
     connectionNetwork({ [BINDINGS]: ok([rtspStream]) })
-    renderScreen(<CameraConnectionAdvancedView />, advancedPage())
+    renderConnection()
     await userEvent.click(await screen.findByRole('button', { name: 'Ajouter un protocole' }))
     const form = within(screen.getByRole('group', { name: 'Ajouter un protocole' }))
 
@@ -1000,10 +1121,10 @@ describe('CameraConnectionView', () => {
     expect(form.getByRole('textbox', { name: 'Identifiant' })).toBeVisible()
   })
 
-  it('onOpenAdvanced_ShouldTakeTheCameraAccessAsTyped_WhenAPhoneWouldCapitaliseOrCorrectIt', async () => {
+  it('AccessCard_ShouldTakeTheCameraAccessAsTyped_WhenAPhoneWouldCapitaliseOrCorrectIt', async () => {
     // Arrange
     connectionNetwork({ [BINDINGS]: ok([rtspStream]) })
-    renderScreen(<CameraConnectionAdvancedView />, advancedPage())
+    renderConnection()
 
     // Act
 
@@ -1023,8 +1144,8 @@ describe('CameraConnectionView', () => {
   it('onSwitchSpecificAccount_ShouldTakeTheProtocolAccountAsTyped_WhenAPhoneWouldCapitaliseOrCorrectIt', async () => {
     // Arrange
     connectionNetwork({ [BINDINGS]: ok([rtspStream]) })
-    renderScreen(<CameraProtocolView />, protocolTab('rtsp'))
-    const box = await protocolBox('RTSP')
+    renderConnection()
+    const box = await protocolOptions('RTSP')
 
     // Act
     await userEvent.click(box.getByRole('switch', { name: 'Compte spécifique' }))
@@ -1040,7 +1161,7 @@ describe('CameraConnectionView', () => {
   it('onOpenProtocolForm_ShouldTakeTheSpecificAccountAsTyped_WhenAPhoneWouldCapitaliseOrCorrectIt', async () => {
     // Arrange
     connectionNetwork({ [BINDINGS]: ok([rtspStream]) })
-    renderScreen(<CameraConnectionAdvancedView />, advancedPage())
+    renderConnection()
     await userEvent.click(await screen.findByRole('button', { name: 'Ajouter un protocole' }))
     const form = within(screen.getByRole('group', { name: 'Ajouter un protocole' }))
 
@@ -1058,7 +1179,7 @@ describe('CameraConnectionView', () => {
   it('onOpenProtocolForm_ShouldOfferToShowTheSpecificAccountPassword_WhenTheUserTypesIt', async () => {
     // Arrange
     connectionNetwork({ [BINDINGS]: ok([rtspStream]) })
-    renderScreen(<CameraConnectionAdvancedView />, advancedPage())
+    renderConnection()
     await userEvent.click(await screen.findByRole('button', { name: 'Ajouter un protocole' }))
     const form = within(screen.getByRole('group', { name: 'Ajouter un protocole' }))
     await userEvent.click(form.getByRole('switch', { name: 'Compte spécifique' }))
@@ -1078,7 +1199,7 @@ describe('CameraConnectionView', () => {
       [BINDINGS]: ok([rtspStream]),
       'POST /api/cameras/camera-1/protocols': failure(500),
     })
-    renderScreen(<CameraConnectionAdvancedView />, advancedPage())
+    renderConnection()
     await userEvent.click(await screen.findByRole('button', { name: 'Ajouter un protocole' }))
     const form = within(screen.getByRole('group', { name: 'Ajouter un protocole' }))
     await userEvent.click(form.getByRole('switch', { name: 'Compte spécifique' }))
@@ -1102,8 +1223,8 @@ describe('CameraConnectionView', () => {
         protocolRow({ protocol: 'onvif', effectivePort: 2020 }),
       ),
     })
-    renderScreen(<CameraProtocolView />, protocolTab('onvif'))
-    const box = await protocolBox('ONVIF')
+    renderConnection()
+    const box = await protocolOptions('ONVIF')
     const port = box.getByRole('spinbutton', { name: 'Port' })
     await userEvent.clear(port)
     await userEvent.type(port, '2021')
@@ -1118,32 +1239,33 @@ describe('CameraConnectionView', () => {
     // Assert
     await waitFor(() => expect(box.getByRole('button', { name: 'Vérifier' })).toBeEnabled())
     expect(screen.queryByRole('region', { name: 'Modifications en attente' })).toBeNull()
-    expect(box.getByRole('button', { name: 'Retirer ce protocole' })).toBeEnabled()
+    expect(box.getByRole('button', { name: 'Retirer' })).toBeEnabled()
   })
 
   it('onLoad_ShouldRefuseToRemoveAProtocolWithThePlainReason_WhenACapabilityGoesThroughIt', async () => {
     // Arrange
     connectionNetwork({ [BINDINGS]: ok([rtspStream]) })
-    renderScreen(<CameraProtocolView />, protocolTab('rtsp'))
 
     // Act
+    renderConnection()
 
     // Assert
-    const box = await protocolBox('RTSP')
-    expect(box.getByRole('button', { name: 'Retirer ce protocole' })).toBeDisabled()
+    const box = await protocolCard('RTSP')
+    expect(box.getByRole('button', { name: 'Retirer' })).toBeDisabled()
     expect(box.getByText('Flux vidéo passe par ce protocole.')).toBeInTheDocument()
   })
 
-  it('onRemoveProtocol_ShouldRemoveTheProtocolAndGoBackToItsList_WhenNoCapabilityUsesItAndTheUserConfirms', async () => {
+  it('onRemoveProtocol_ShouldRemoveTheProtocolAndDropItsCard_WhenNoCapabilityUsesItAndTheUserConfirms', async () => {
     // Arrange
     const network = connectionNetwork({
       [BINDINGS]: ok([rtspStream]),
       [PROTOCOLS]: ok([rtsp, protocolRow({ protocol: 'onvif', effectivePort: 2020 })]),
       'DELETE /api/cameras/camera-1/protocols/onvif': ok(),
     })
-    const { router } = renderScreen(<CameraProtocolView />, protocolTab('onvif'))
-    const box = await protocolBox('ONVIF')
-    await userEvent.click(box.getByRole('button', { name: 'Retirer ce protocole' }))
+    renderConnection()
+    const box = await protocolCard('ONVIF')
+    network.answer(PROTOCOLS, ok([rtsp]))
+    await userEvent.click(box.getByRole('button', { name: 'Retirer' }))
 
     // Act
     await userEvent.click(
@@ -1152,7 +1274,7 @@ describe('CameraConnectionView', () => {
 
     // Assert
     await waitFor(() =>
-      expect(router.state.location.pathname).toBe('/settings/cameras/camera-1/connection/advanced'),
+      expect(screen.queryByRole('heading', { name: 'ONVIF' })).not.toBeInTheDocument(),
     )
     expect(network.sent).toContainEqual(
       expect.objectContaining({ route: 'DELETE /api/cameras/camera-1/protocols/onvif' }),
@@ -1197,7 +1319,7 @@ describe('CameraConnectionView', () => {
     expect(screen.queryByText('Options')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Configurer' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Ajouter une capacité' })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Détecter automatiquement' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Rechercher les capacités' })).toBeEnabled()
     expect(
       screen.queryByText(
         'Les autres capacités se vérifient une fois que le flux vidéo fonctionne.',
@@ -1253,7 +1375,7 @@ describe('CameraConnectionView', () => {
     // Assert
     expect(
       await screen.findByText(
-        'Cette caméra n’a pas ce protocole : lancez « Détecter automatiquement », ou ajoutez-le dans Avancé',
+        'Cette caméra n’a pas ce protocole : lancez « Rechercher » sous Capacités, ou ajoutez-le avec « Ajouter » sous Connexion',
       ),
     ).toBeInTheDocument()
     await waitFor(() =>
@@ -1281,14 +1403,14 @@ describe('CameraConnectionView', () => {
       [BINDINGS]: ok([streamToConfigure]),
       [SEARCH]: ok([dvrip]),
     })
-    renderScreen(<CameraConnectionAdvancedView />, advancedPage(cameraWithoutStream))
+    renderConnection(cameraWithoutStream)
 
     // Act
     await userEvent.click(await screen.findByRole('button', { name: 'Rechercher les protocoles' }))
 
     // Assert
     expect(await screen.findByText('Recherche terminée.')).toBeInTheDocument()
-    expect(await screen.findByRole('link', { name: /DVRIP/ })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'DVRIP' })).toBeInTheDocument()
     expect(network.sent.map((request) => request.route)).not.toContain(DETECT)
   })
 
@@ -1524,7 +1646,7 @@ describe('CameraConnectionView', () => {
     expect(screen.getByText(TESTS_SUSPENDED)).toBeInTheDocument()
     expect(
       card.getByText(
-        'La caméra répond, mais son image n’arrive pas : vérifiez le compte de la caméra dans Avancé, puis les options du flux vidéo.',
+        'La caméra répond, mais son image n’arrive pas : vérifiez le compte de la caméra dans Adresse et identifiants, puis les options du flux vidéo.',
       ),
     ).toBeInTheDocument()
   })
@@ -1556,7 +1678,7 @@ describe('CameraConnectionView', () => {
     await cardOf('Flux vidéo')
 
     // Act
-    await userEvent.click(await screen.findByRole('button', { name: 'Détecter automatiquement' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Rechercher les capacités' }))
 
     // Assert
     expect(await screen.findByText(/capabilities\/detect · 500/)).toBeVisible()
@@ -1574,7 +1696,7 @@ describe('CameraConnectionView', () => {
     network.answer(BINDINGS, ok([streamToConfigure]))
 
     // Act
-    await userEvent.click(await screen.findByRole('button', { name: 'Détecter automatiquement' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Rechercher les capacités' }))
 
     // Assert
     const card = await cardOf('Flux vidéo')

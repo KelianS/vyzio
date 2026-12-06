@@ -96,7 +96,7 @@ export function buildCameraConnectionPresenter({
     }
   }
 
-  /** The protocol boxes of Avancé; after an action a failed reread keeps them and goes to a toast. */
+  /** The protocol cards of the Connexion list; after an action a failed reread keeps them and goes to a toast. */
   function readProtocols(cameraId: string, listShown = false) {
     const isLatest = nextProtocolsRead()
     if (!listShown) dispatch({ type: 'PROTOCOLS_STARTED' })
@@ -202,7 +202,7 @@ export function buildCameraConnectionPresenter({
     }
   }
 
-  /** « Détecter automatiquement »: it may bind the stream, end « À configurer » and wait for a restart (ADR-04). */
+  /** « Rechercher » under Capacités: it may bind the stream, end « À configurer » and wait for a restart (ADR-04). */
   async function detect(cameraId: string, host: string) {
     dispatch({ type: 'DETECT_STARTED' })
     try {

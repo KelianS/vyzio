@@ -8,9 +8,15 @@ import { DeleteAction } from '../../common/components/delete_action'
 import type { Camera } from '../../domain/entities/camera.entity'
 import { SettingsPage, SettingsSection } from '../../common/settings/settings_page'
 import { HelpNotes, HelpQuestion } from '../../common/components/help_notes'
-import { AdvancedRow } from '../../common/settings/advanced'
 import { CapabilitySection } from './components/capability_section'
 import { CameraNotFound } from './components/camera_not_found'
+import { AddProtocol } from './components/add_protocol_form'
+import { addableProtocols } from './addable'
+import { SectionActions } from './components/section_actions'
+import { AccessCard } from './components/access_card'
+import { ConnectionList, ProtocolCard } from './components/protocol_list'
+import { CAPABILITY_LABELS } from './cameras.formatters'
+import { protocolKey } from './camera_connection_values'
 import { otherTestsSuspended, streamBindingOf } from './capability_state'
 import { useCameraConnection } from './use_camera_connection'
 import { useAppContainer } from '../../infrastructure/providers/app_container.context'
@@ -19,7 +25,7 @@ export function CameraConnectionView() {
   const camera = useOutletContext<Camera>()
   const { cameras, hub } = useAppContainer()
   const goBack = useGoBack()
-  const { uido, presenter, draft } = useCameraConnection(camera, {
+  const { uido, presenter, draft, setProtocol } = useCameraConnection(camera, {
     container: cameras,
     hubContainer: hub,
   })
@@ -42,6 +48,33 @@ export function CameraConnectionView() {
     },
   ]
 
+  // How Vyzio reaches the camera itself, the first level of its connection (CAM-17).
+  const access: SettingDeclaration[] = [
+    {
+      id: 'connection-host',
+      label: 'Adresse',
+      nature: { kind: 'text', placeholder: '192.168.1.50', keyboard: 'address' },
+      help: 'L’adresse de la caméra sur votre réseau local. Elle peut changer si votre box la réattribue.',
+      value: draft.values.host,
+      onChange: (value) => draft.set('host', value as string),
+    },
+    {
+      id: 'connection-username',
+      label: 'Identifiant',
+      nature: { kind: 'text', keyboard: 'identifier' },
+      value: draft.values.username,
+      onChange: (value) => draft.set('username', value as string),
+    },
+    {
+      id: 'connection-password',
+      label: 'Mot de passe',
+      nature: { kind: 'secret', placeholder: 'Inchangé', validating: uido.saving },
+      help: 'Laissez vide pour conserver le mot de passe actuel.',
+      value: draft.values.password,
+      onChange: (value) => draft.set('password', value as string),
+    },
+  ]
+
   // Every other test goes through the stream's camera: while its check does not pass, they wait (CAM-08).
   const testsSuspended = otherTestsSuspended(streamBindingOf(uido.bindings), camera)
 
@@ -56,6 +89,66 @@ export function CameraConnectionView() {
     <>
       <SettingsPage>
         <SettingsList settings={identity} />
+
+        <div className="flex flex-col gap-4">
+          <ConnectionList
+            access={
+              <AccessCard
+                host={draft.values.host}
+                username={draft.values.username}
+                settings={access}
+              />
+            }
+            loading={uido.protocolsLoading}
+            readError={uido.protocolsError}
+            onRetryRead={() => presenter.onLoad(cameraId)}
+          >
+            {uido.protocols.map((entry) => {
+              const key = protocolKey(entry.protocol)
+              return (
+                <ProtocolCard
+                  key={entry.protocol}
+                  entry={entry}
+                  values={draft.values[key]}
+                  onChange={(patch) => setProtocol(entry.protocol, patch)}
+                  usedBy={uido.bindings
+                    .filter((b) => b.isConfigured && b.protocol === entry.protocol)
+                    .map((b) => CAPABILITY_LABELS[b.capability])}
+                  edited={draft.values[key] !== draft.saved[key]}
+                  saving={uido.saving}
+                  checking={uido.checking[entry.protocol] === true}
+                  removing={uido.removing[entry.protocol] === true}
+                  onCheck={() => void presenter.onCheckProtocol(cameraId, entry.protocol)}
+                  onRemove={() => presenter.onRemoveProtocol(cameraId, entry.protocol)}
+                />
+              )
+            })}
+          </ConnectionList>
+          {!uido.protocolsLoading && !uido.protocolsError && (
+            <>
+              <SectionActions
+                search={{
+                  name: 'Rechercher les protocoles',
+                  onClick: () => void presenter.onSearchProtocols(cameraId),
+                }}
+                searching={uido.searchingProtocols}
+                add={
+                  // Adding by hand is the way out when the search finds nothing (CAM-64).
+                  !uido.protocolFormOpen && addableProtocols(uido.protocols).length > 0
+                    ? { name: 'Ajouter un protocole', onClick: presenter.onOpenProtocolForm }
+                    : undefined
+                }
+              />
+              <AddProtocol
+                protocols={uido.protocols}
+                open={uido.protocolFormOpen}
+                adding={uido.addingProtocol}
+                onClose={presenter.onCloseProtocolForm}
+                onAdd={(addition) => void presenter.onAddProtocol(cameraId, addition)}
+              />
+            </>
+          )}
+        </div>
 
         {/* Checking or configuring a capability tests a connection and returns a result: an action, not a draft value. */}
         <SettingsSection title="Capacités">
@@ -118,8 +211,6 @@ export function CameraConnectionView() {
           />
         </SettingsSection>
 
-        <AdvancedRow to={`/settings/cameras/${cameraId}/connection/advanced`} />
-
         <DeleteAction
           label="Supprimer cette caméra"
           question={`Supprimer « ${camera.displayName} » ?`}
@@ -137,13 +228,13 @@ export function CameraConnectionView() {
           <HelpQuestion title="Une vérification échoue">
             <p>
               Commencez par le flux vidéo : les autres capacités passent par lui. S’il échoue,
-              corrigez l’adresse ou le compte de la caméra dans Avancé, ou la façon de lire les
-              images dans les options du flux, enregistrez, puis relancez « Vérifier ».
+              corrigez l’adresse ou le compte de la caméra dans Adresse et identifiants, ou la façon
+              de lire les images dans les options du flux, enregistrez, puis relancez « Vérifier ».
             </p>
             <p>
               Une capacité qui dit que la caméra ne répond pas attend qu’elle soit allumée ; une
               caméra sur batterie se réveille depuis son application. Une capacité dont le compte
-              est refusé se corrige dans Avancé.
+              est refusé se corrige dans Adresse et identifiants.
             </p>
             <p>
               Une capacité dont la vérification échoue n’est jamais proposée comme active, et la

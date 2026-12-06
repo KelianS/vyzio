@@ -94,8 +94,6 @@ test.describe('Accessibility, WCAG 2.1 A/AA', () => {
     '/settings/cameras/camera-1/privacy',
     '/settings/cameras/camera-1/image',
     '/settings/cameras/camera-1/connection',
-    '/settings/cameras/camera-1/connection/advanced',
-    '/settings/cameras/camera-1/connection/advanced/protocols/rtsp',
     '/settings/retention',
     '/settings/notifications',
     '/settings/notifications/telegram',
@@ -137,6 +135,19 @@ test.describe('Accessibility, WCAG 2.1 A/AA', () => {
     await expect(
       page.getByRole('button', { name: /^Revenir à la valeur de l’ensemble/ }),
     ).toBeVisible()
+
+    const violations = await scan(page)
+    expect(violations, describeViolations(violations)).toEqual([])
+  })
+
+  test('Screen_ShouldPassTheWcagScan_WhenAProtocolIsOpen (/settings/cameras/camera-1/connection)', async ({
+    page,
+  }) => {
+    await page.goto('/settings/cameras/camera-1/connection')
+    const protocols = page.getByRole('region', { name: 'Connexion' })
+    await protocols.getByRole('heading', { name: 'RTSP' }).click()
+    await protocols.getByText('Options', { exact: true }).click()
+    await expect(protocols.getByRole('spinbutton', { name: 'Port' })).toBeVisible()
 
     const violations = await scan(page)
     expect(violations, describeViolations(violations)).toEqual([])

@@ -26,16 +26,16 @@ const NOTHING_KEPT = 'Vyzio n’enregistre plus, ne détecte plus et ne notifie 
 const STILL_FILMS = 'filme toujours, visible sur votre réseau local'
 const MEANWHILE = `En attendant, seul Vyzio s’arrête : la caméra ${STILL_FILMS}.`
 
-const ORIENTATION_UNVERIFIED = 'Orientation non vérifiée : voir « Connexion ».'
-const ORIENTATION_OFF = 'Orientation désactivée : voir « Connexion ».'
+const ORIENTATION_UNVERIFIED = 'Orientation non vérifiée : voir « Général ».'
+const ORIENTATION_OFF = 'Orientation désactivée : voir « Général ».'
 // Positions are saved from the live view, which only a camera in surveillance has (PRIV-18).
 const POSITIONS_WAIT_FOR_STREAM =
-  'Positions réglables une fois son flux vidéo reçu : voir « Connexion ».'
+  'Positions réglables une fois son flux vidéo reçu : voir « Général ».'
 const POSITIONS_WAIT_FOR_RESTART =
   'Positions réglables une fois les changements appliqués, en haut de l’écran.'
 const POSITIONS_FIRST =
   'Enregistrez d’abord ses positions Surveillance et Parking dans « Image et pilotage ».'
-const HARDWARE_UNVERIFIED = 'Coupure matérielle non vérifiée : voir « Connexion ».'
+const HARDWARE_UNVERIFIED = 'Coupure matérielle non vérifiée : voir « Général ».'
 
 const always = () => null
 

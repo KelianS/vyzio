@@ -123,7 +123,7 @@ function DetectionForm({
             <p>
               Si une caméra rate des choses, passez-la en <em>Élevée</em>. Si cela ne suffit pas, le
               sujet est trop petit ou trop peu contrasté dans l’image : c’est affaire de cadrage, ou
-              du flux qui a le rôle <em>Détection</em> dans Connexion, plus de sensibilité.
+              du flux qui a le rôle <em>Détection</em> dans « Général », plus de sensibilité.
             </p>
           </HelpQuestion>
         </HelpNotes>

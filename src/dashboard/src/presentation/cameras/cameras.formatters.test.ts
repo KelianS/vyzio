@@ -11,22 +11,22 @@ describe('formatStreamFailureLine', () => {
     {
       name: 'formatStreamFailureLine_ShouldSendToTheAddressAndAccount_WhenTheCameraIsOffline',
       camera: makeCamera({ status: 'offline', connected: false }),
-      line: 'Vyzio ne reçoit pas les images : vérifiez l’adresse et le compte de la caméra dans Avancé, puis les options du flux vidéo.',
+      line: 'Vyzio ne reçoit pas les images : vérifiez l’adresse et le compte de la caméra dans Adresse et identifiants, puis les options du flux vidéo.',
     },
     {
       name: 'formatStreamFailureLine_ShouldSayTheImageDoesNotArrive_WhenTheCameraIsDegraded',
       camera: makeCamera({ status: 'degraded', connected: false }),
-      line: 'La caméra répond, mais son image n’arrive pas : vérifiez le compte de la caméra dans Avancé, puis les options du flux vidéo.',
+      line: 'La caméra répond, mais son image n’arrive pas : vérifiez le compte de la caméra dans Adresse et identifiants, puis les options du flux vidéo.',
     },
     {
       name: 'formatStreamFailureLine_ShouldSayTheImageDoesNotArrive_WhenOnlyThePortAnswers',
       camera: makeCamera({ status: 'online', connected: true }),
-      line: 'La caméra répond, mais son image n’arrive pas : vérifiez le compte de la caméra dans Avancé, puis les options du flux vidéo.',
+      line: 'La caméra répond, mais son image n’arrive pas : vérifiez le compte de la caméra dans Adresse et identifiants, puis les options du flux vidéo.',
     },
     {
       name: 'formatStreamFailureLine_ShouldSayTheCheckFailed_WhenTheStatusSaysNothingMore',
       camera: makeCamera({ status: 'needs_attention', connected: false }),
-      line: 'La dernière vérification a échoué : vérifiez l’adresse et le compte de la caméra dans Avancé, puis les options du flux vidéo.',
+      line: 'La dernière vérification a échoué : vérifiez l’adresse et le compte de la caméra dans Adresse et identifiants, puis les options du flux vidéo.',
     },
   ])('$name', ({ camera, line }) => {
     // Arrange & Act

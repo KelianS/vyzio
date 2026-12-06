@@ -23,7 +23,7 @@ export function SurveillanceFirstNotice({
             to={`/settings/cameras/${cameraId}/connection`}
             className="underline underline-offset-2 hover:text-foreground"
           >
-            Connexion
+            Général
           </Link>{' '}
           ».
         </p>

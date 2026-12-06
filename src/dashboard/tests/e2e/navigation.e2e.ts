@@ -65,7 +65,57 @@ test.describe('Navigation', () => {
     )
   })
 
-  test('CamerasView_ShouldOpenOnConnexionWithTabsInSetupOrder_WhenACameraIsPickedFromTheList', async ({
+  test('Fermer_ShouldLandOnHomeWithNoWayBackIntoTheSettings_WhenTheUserLeavesAProtocolCard', async ({
+    page,
+  }) => {
+    await installFakeBackend(page, createFakeBackendState({ cameras: [makeFakeCamera()] }))
+    const bar = page.getByRole('banner')
+    await page.goto('/')
+
+    await bar.getByRole('link', { name: 'Réglages' }).click()
+    await page.getByRole('link', { name: /Caméras/ }).click()
+    await page.getByRole('link', { name: /Porte d’entrée/ }).click()
+    await expect(page).toHaveURL('/settings/cameras/camera-1/connection')
+
+    // The protocol opens where it stands: no page is added under the camera (CAM-61).
+    const rtsp = page
+      .getByRole('region', { name: 'Connexion' })
+      .getByRole('listitem')
+      .filter({ has: page.getByRole('heading', { name: 'RTSP', exact: true }) })
+    await rtsp.getByRole('heading', { name: 'RTSP' }).click()
+    await expect(rtsp.getByRole('button', { name: 'Vérifier' })).toBeVisible()
+    await expect(page).toHaveURL('/settings/cameras/camera-1/connection')
+
+    await bar.getByRole('button', { name: 'Fermer' }).click()
+    await expect(page).toHaveURL('/')
+    await expect(bar.getByRole('link', { name: 'Réglages' })).toBeVisible()
+
+    await page.goBack()
+    await expect(page).not.toHaveURL(/\/settings/)
+  })
+
+  test('BackButton_ShouldReachHomeInThreeTaps_WhenAProtocolCardIsOpen', async ({ page }) => {
+    await installFakeBackend(page, createFakeBackendState({ cameras: [makeFakeCamera()] }))
+    const bar = page.getByRole('banner')
+    const back = bar.getByRole('button', { name: 'Retour' })
+    await page.goto('/')
+    await bar.getByRole('link', { name: 'Réglages' }).click()
+    await page.getByRole('link', { name: /Caméras/ }).click()
+    await page.getByRole('link', { name: /Porte d’entrée/ }).click()
+    await page
+      .getByRole('region', { name: 'Connexion' })
+      .getByRole('heading', { name: 'RTSP' })
+      .click()
+
+    await back.click()
+    await expect(page).toHaveURL('/settings/cameras')
+    await back.click()
+    await expect(page).toHaveURL('/settings')
+    await back.click()
+    await expect(page).toHaveURL('/')
+  })
+
+  test('CamerasView_ShouldOpenOnGeneralWithTabsInSetupOrder_WhenACameraIsPickedFromTheList', async ({
     page,
   }) => {
     await installFakeBackend(page, createFakeBackendState({ cameras: [makeFakeCamera()] }))
@@ -75,12 +125,12 @@ test.describe('Navigation', () => {
 
     await expect(page).toHaveURL('/settings/cameras/camera-1/connection')
     const tabs = page.getByRole('navigation', { name: 'Réglages de la caméra' })
-    await expect(tabs.getByRole('link', { name: 'Connexion' })).toHaveAttribute(
+    await expect(tabs.getByRole('link', { name: 'Général' })).toHaveAttribute(
       'aria-current',
       'page',
     )
     await expect(tabs.getByRole('link')).toHaveText([
-      'Connexion',
+      'Général',
       'Vie privée',
       'Détection',
       'Image et pilotage',
@@ -116,7 +166,7 @@ test.describe('Navigation', () => {
     // One row that scrolls: landing on the last tab must still show it.
     await expect(tabs.getByRole('link')).toHaveCount(5)
     await expect(tabs.getByRole('link', { name: 'Conservation' })).toBeInViewport({ ratio: 0.9 })
-    // The name heads the camera's screens; its address lives on Connexion.
+    // The name heads the camera's screens; its address lives on Général.
     await expect(page.getByText('192.168.1.50:554')).toHaveCount(0)
   })
 })

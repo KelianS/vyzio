@@ -15,7 +15,7 @@
 
 **Résultats en échec** :
 
-- aucune commande : une ligne dit pourquoi et renvoie à la page « Connexion » de la caméra (E1) ;
+- aucune commande : une ligne dit pourquoi et renvoie à l'onglet « Général » de la caméra (E1) ;
 - les commandes sont suspendues, avec un message explicite (E2).
 
 ## Chemins
@@ -47,7 +47,7 @@
 ### E1 · L'orientation ne fonctionne pas
 
 1. L'orientation n'est ni prouvée, ni confirmée par l'utilisateur (CAM-21).
-2. Aucune commande inerte : une ligne renvoie vers la page « Connexion » de la caméra, où sa carte dit pourquoi et comment en sortir (PTZ-19, CAM-24) ; une orientation désactivée n'y laisse rien.
+2. Aucune commande inerte : une ligne renvoie vers l'onglet « Général » de la caméra, où sa carte dit pourquoi et comment en sortir (PTZ-19, CAM-24) ; une orientation désactivée n'y laisse rien.
 
 ### E2 · La caméra est hors ligne
 

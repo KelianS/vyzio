@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, Plus } from 'lucide-react'
+import { Check } from 'lucide-react'
 import type { SupportedProtocol } from '../../../domain/entities/camera_capability_binding.entity'
 import type {
   CameraProtocol,
@@ -11,37 +11,29 @@ import { Input } from '../../../common/ui/input'
 import { Switch } from '../../../common/ui/switch'
 import { SECRET_KEYBOARD, TEXT_KEYBOARD } from '../../../common/settings/text_keyboard'
 import { PROTOCOL_LABELS, SPECIFIC_ACCOUNT_HELP } from '../protocol_labels'
-import { ALL_PROTOCOLS } from '../camera_connection_values'
+import { addableProtocols } from '../addable'
 import { Picker } from './protocol_choice'
 import { Field } from '../../../common/components/field'
 import { SecretInput } from '../../../common/components/secret_input'
 
-/** Adds a protocol the camera does not speak yet, checked at once (CAM-45). */
+/** Adds a protocol the camera does not speak yet, checked at once (CAM-45); its « Ajouter » is the section's. */
 export function AddProtocol({
   protocols,
   open,
   adding,
-  onOpen,
   onClose,
   onAdd,
 }: {
   protocols: CameraProtocol[]
   open: boolean
   adding: boolean
-  onOpen: () => void
   onClose: () => void
   onAdd: (addition: CameraProtocolAddition) => void
 }) {
-  const available = ALL_PROTOCOLS.filter((p) => !protocols.some((entry) => entry.protocol === p))
-  if (available.length === 0) return null
+  const available = addableProtocols(protocols)
+  if (!open || available.length === 0) return null
 
-  return open ? (
-    <AddProtocolForm available={available} adding={adding} onAdd={onAdd} onCancel={onClose} />
-  ) : (
-    <SecondaryButton icon={Plus} type="button" size="sm" className="self-start" onClick={onOpen}>
-      Ajouter un protocole
-    </SecondaryButton>
-  )
+  return <AddProtocolForm available={available} adding={adding} onAdd={onAdd} onCancel={onClose} />
 }
 
 function AddProtocolForm({

@@ -20,7 +20,7 @@ export interface ProtocolValues {
 
 export type ProtocolKey = `protocol:${SupportedProtocol}`
 
-/** The Connexion page's draft: the camera's identity and access, one box per protocol. */
+/** The Général tab's draft: the camera's identity and access, one box per protocol. */
 export type ConnectionValues = {
   displayName: string
   host: string

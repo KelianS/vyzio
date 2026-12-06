@@ -18,24 +18,30 @@ export function CapabilityCard({
   icon: Icon,
   title,
   mark,
+  subtitle: summary,
   children,
   options,
   actions,
+  opensUnasked = true,
 }: {
   icon: LucideIcon
   title: string
   /** Absent while the capability is not read yet: no mark can be true then. */
   mark?: StatusMarkState
+  /** Under the title for a row with no state, such as the camera's address and account. */
+  subtitle?: string
   /** The state line. */
   children?: ReactNode
   /** The protocol choice and the capability's own settings, behind the card's fold. */
   options?: ReactNode
   actions?: ReactNode
+  /** Off for a compact list whose marks already tell the state, such as the protocols. */
+  opensUnasked?: boolean
 }) {
-  const subtitle = mark && markSubtitle(mark)
+  const subtitle = summary ?? (mark && markSubtitle(mark))
   // Decided once the state is first read, then left to the user: an answer never snaps it shut.
   const [open, setOpen] = useState<boolean | null>(null)
-  if (open === null && mark !== undefined) setOpen(mark.kind !== StatusMarkKind.On)
+  if (open === null && mark !== undefined) setOpen(opensUnasked && mark.kind !== StatusMarkKind.On)
 
   return (
     <GroupedItem inset="icon">
@@ -53,7 +59,7 @@ export function CapabilityCard({
               <h3 className="text-row font-semibold">{title}</h3>
               {mark && <StatusMark {...mark} />}
             </span>
-            {/* Only an exception is written in words, under the title (UI-31). */}
+            {/* An exception in words, or what a line holds, such as the address and account (UI-31). */}
             {subtitle && <span className="text-body text-muted-foreground">{subtitle}</span>}
           </span>
           <ChevronDown

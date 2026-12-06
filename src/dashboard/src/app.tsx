@@ -79,16 +79,6 @@ const PersonIdentityView = lazy(() =>
     default: m.PersonIdentityView,
   })),
 )
-const CameraConnectionAdvancedView = lazy(() =>
-  import('./presentation/cameras/camera_connection_advanced.component').then((m) => ({
-    default: m.CameraConnectionAdvancedView,
-  })),
-)
-const CameraProtocolView = lazy(() =>
-  import('./presentation/cameras/camera_protocol.component').then((m) => ({
-    default: m.CameraProtocolView,
-  })),
-)
 const PersonPhotosAdvancedView = lazy(() =>
   import('./presentation/profiles/person_photos_advanced.component').then((m) => ({
     default: m.PersonPhotosAdvancedView,
@@ -190,19 +180,9 @@ const router = createBrowserRouter([
                 // Carries the name of the open camera, and its tabs.
                 handle: OWN_HEADER,
                 children: [
-                  // A camera always opens on Connexion (CAM-61).
+                  // A camera always opens on Général (CAM-61).
                   { index: true, element: <Navigate to="connection" replace /> },
                   { path: 'connection', element: <CameraConnectionView /> },
-                  {
-                    path: 'connection/advanced',
-                    element: <CameraConnectionAdvancedView />,
-                    handle: SUB_PAGE,
-                  },
-                  {
-                    path: 'connection/advanced/protocols/:protocol',
-                    element: <CameraProtocolView />,
-                    handle: SUB_PAGE,
-                  },
                   { path: 'privacy', element: <CameraPrivacyView /> },
                   { path: 'detection', element: <CameraDetectionView /> },
                   { path: 'image', element: <CameraImageView /> },

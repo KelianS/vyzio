@@ -114,12 +114,13 @@ test.describe('Action weight', () => {
     await expect(questions.first()).toHaveCSS('background-color', TRANSPARENT)
     expect(await heightOf(questions.first())).toBeGreaterThanOrEqual(44)
 
-    // Settings, then Avancé, then the removal, then the help (DESIGN SYSTEM § Help).
-    const advancedTop = (await page.getByRole('link', { name: 'Avancé' }).boundingBox())?.y ?? 0
+    // Settings, then the connection and capabilities, then the removal, then the help (DESIGN SYSTEM § Help).
+    const protocolsTop =
+      (await page.getByRole('region', { name: 'Connexion' }).boundingBox())?.y ?? 0
     const removeTop =
       (await page.getByRole('button', { name: 'Supprimer cette caméra' }).boundingBox())?.y ?? 0
     const firstQuestionTop = (await questions.first().boundingBox())?.y ?? 0
-    expect(removeTop).toBeGreaterThan(advancedTop)
+    expect(removeTop).toBeGreaterThan(protocolsTop)
     expect(firstQuestionTop).toBeGreaterThan(removeTop)
   })
 

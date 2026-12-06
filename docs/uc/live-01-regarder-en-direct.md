@@ -73,7 +73,7 @@
 
 ### A6 · Ouvrir les réglages de la caméra
 
-1. L'utilisateur touche la roue dentée de la barre : les réglages de la caméra s'ouvrent sur « Connexion » (CAM-61).
+1. L'utilisateur touche la roue dentée de la barre : les réglages de la caméra s'ouvrent sur « Général » (CAM-61).
 2. Le retour ramène à la vue de la caméra (UI-29).
 
 ### A7 · Regarder une caméra coupée
