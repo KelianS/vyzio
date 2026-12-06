@@ -32,7 +32,6 @@ export function late(answer: FakeAnswer, delayMs: number): FakeAnswer {
   return { ...answer, delayMs }
 }
 
-/** Shaped like every error the API returns: a ProblemDetails carrying its code (BACKEND-18). */
 /** The same answer, sent only once the test releases it, to act while the request is on its way. */
 export function held(answer: FakeAnswer): { answer: FakeAnswer; release: () => void } {
   let release: () => void = () => undefined
@@ -40,6 +39,7 @@ export function held(answer: FakeAnswer): { answer: FakeAnswer; release: () => v
   return { answer: { ...answer, until }, release }
 }
 
+/** Shaped like every error the API returns: a ProblemDetails carrying its code (BACKEND-18). */
 export function failure(status: number, code?: string, detail?: string): FakeAnswer {
   return { status, body: { status, code, detail } }
 }
