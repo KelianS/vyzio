@@ -325,6 +325,28 @@ describe('CameraConnectionView', () => {
     expect(screen.queryByText('Avancé')).not.toBeInTheDocument()
   })
 
+  it.each([
+    ['Injoignable', 'unreachable' as const],
+    ['Pas encore vérifié', null],
+  ])(
+    'ProtocolCard_ShouldStayClosedUnderItsMarkAndWord_WhenTheProtocolIs (%s)',
+    async (word, status) => {
+      // Arrange
+      connectionNetwork({
+        [BINDINGS]: ok([rtspStream]),
+        [PROTOCOLS]: ok([rtsp, protocolRow({ protocol: 'onvif', effectivePort: 2020, status })]),
+      })
+
+      // Act
+      renderConnection()
+
+      // Assert
+      const [, onvifBox] = await protocolRows()
+      expect(within(onvifBox).getByText(word)).toBeVisible()
+      expect((onvifBox.querySelector('details') as HTMLDetailsElement).open).toBe(false)
+    },
+  )
+
   it('ProtocolCard_ShouldUnfoldInPlace_WhenTheUserOpensAProtocol', async () => {
     // Arrange
     connectionNetwork({ [BINDINGS]: ok([rtspStream]) })

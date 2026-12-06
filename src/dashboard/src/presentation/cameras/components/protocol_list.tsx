@@ -82,6 +82,7 @@ export function ProtocolCard({
         icon={Network}
         title={label}
         mark={protocolMark(entry.status)}
+        opensUnasked={false}
         options={
           <SettingsList nested settings={protocolSettings(entry, values, onChange, saving)} />
         }
