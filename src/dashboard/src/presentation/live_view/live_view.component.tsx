@@ -191,6 +191,11 @@ export function LiveView({ camera }: { camera: Camera }) {
 
   useEffect(() => presenter.onClose, [presenter])
 
+  // Leaving the clips, by a tab, the browser or a link, gives the picture back to the live (LIVE-20).
+  useEffect(() => {
+    if (tab !== ViewTab.Detections) presenter.onBackToLive()
+  }, [presenter, tab])
+
   const frigateName = camera.frigateCameraName
   useEffect(() => {
     presenter.onOpenClips(frigateName)
@@ -206,11 +211,8 @@ export function LiveView({ camera }: { camera: Camera }) {
   }
 
   const labelOf = (presetId: number) => presetLabel(uido.presets ?? [], presetId)
-  const chooseTab = (next: ViewTab) => {
-    // Leaving the clips gives the picture back to the live, on a wide screen as on a phone (LIVE-20).
-    if (next !== ViewTab.Detections) presenter.onBackToLive()
+  const chooseTab = (next: ViewTab) =>
     setParams(next === ViewTab.Controls ? {} : { tab: next }, { replace: true })
-  }
 
   const pad = (variant: PadVariant) => (
     <PtzPad

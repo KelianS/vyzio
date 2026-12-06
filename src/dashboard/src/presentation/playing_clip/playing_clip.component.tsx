@@ -88,7 +88,7 @@ export function PlayingClip({
           event={event}
           labels={labels}
           downloadable={event.hasClip && !event.mediaExpired && !clipGone}
-          onCorrect={presenter.onOpenIdentity}
+          onCorrect={() => void presenter.onOpenIdentity()}
           onDownload={() => {
             download(apiBaseUrl, event)
             presenter.onCloseSheet()

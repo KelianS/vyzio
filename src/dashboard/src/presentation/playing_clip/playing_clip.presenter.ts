@@ -27,13 +27,16 @@ export function buildPlayingClipPresenter({
   return {
     onOpenActions() {
       dispatch({ type: 'SHEET_OPENED', sheet: 'actions' })
-      container.getProfiles
-        .execute()
-        .then((profiles) => dispatch({ type: 'PROFILES_LOADED', profiles }))
-        .catch((e: unknown) => toastError(toast, toAppError(e)))
     },
-    onOpenIdentity() {
-      dispatch({ type: 'SHEET_OPENED', sheet: 'identity' })
+    // The people come first: the sheet opens on the whole list, never on half of it.
+    async onOpenIdentity(): Promise<void> {
+      try {
+        const profiles = await container.getProfiles.execute()
+        dispatch({ type: 'PROFILES_LOADED', profiles })
+        dispatch({ type: 'SHEET_OPENED', sheet: 'identity' })
+      } catch (e) {
+        toastError(toast, toAppError(e))
+      }
     },
     onCloseSheet() {
       dispatch({ type: 'SHEET_CLOSED' })

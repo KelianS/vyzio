@@ -3,7 +3,7 @@ import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { makeDetectionEvent } from '../../testing/detection_fixture'
 import { makeProfile } from '../../testing/profile_fixture'
-import { failure, fakeNetwork, ok } from '../../testing/fake_network'
+import { failure, fakeNetwork, late, ok } from '../../testing/fake_network'
 import { renderScreen } from '../../testing/render_screen'
 import { PlayingClip } from './playing_clip.component'
 
@@ -41,6 +41,38 @@ describe('PlayingClip', () => {
 
     // Assert
     expect(onEnded).not.toHaveBeenCalled()
+  })
+
+  it('onOpenActions_ShouldReadNoPeople_WhenTheMenuOpens', async () => {
+    // Arrange
+    const network = fakeNetwork({ 'GET /api/profiles': ok([]) })
+    renderPlayingClip()
+
+    // Act
+    await openTheMenu()
+
+    // Assert
+    expect(network.sent).not.toContainEqual(expect.objectContaining({ route: 'GET /api/profiles' }))
+  })
+
+  it('onOpenIdentity_ShouldOpenOnTheWholeListOfPeople_WhenTheirReadAnswers', async () => {
+    // Arrange
+    fakeNetwork({
+      'GET /api/profiles': late(ok([makeProfile({ id: 'profile-1', name: 'Alex' })]), 50),
+    })
+    renderPlayingClip()
+    const actions = await openTheMenu()
+
+    // Act
+    await userEvent.click(
+      within(actions).getByRole('button', { name: 'Corriger la reconnaissance' }),
+    )
+    const before = screen.queryByRole('dialog', { name: 'Qui est-ce ?' })
+    const identity = await screen.findByRole('dialog', { name: 'Qui est-ce ?' })
+
+    // Assert
+    expect(before).not.toBeInTheDocument()
+    expect(within(identity).getByRole('button', { name: /Alex/ })).toBeInTheDocument()
   })
 
   it('onCorrect_ShouldSayTheCorrectionFailedAndChangeNothing_WhenTheBackendRefuses', async () => {

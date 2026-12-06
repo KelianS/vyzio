@@ -140,6 +140,7 @@ export function DetectionHistoryView() {
         <>
           <StickyPlayer>
             <PlayingClip
+              key={playing.eventId}
               event={playing}
               labels={uido.detectionLabels}
               clipGone={uido.clipGoneEventId === playing.eventId}

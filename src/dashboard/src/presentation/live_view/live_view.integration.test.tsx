@@ -1344,6 +1344,23 @@ describe('LiveView detections', () => {
     expect(screen.queryByLabelText('Camille', { selector: 'video' })).not.toBeInTheDocument()
   })
 
+  it('LiveView_ShouldBringTheLiveBack_WhenTheAddressLeavesTheDetectionsWithoutATap', async () => {
+    // Arrange
+    fakeNetwork({
+      [HISTORY]: ok({ items: [clip()], nextCursor: null }),
+      [LABELS]: ok([PERSON]),
+    })
+    const { router } = renderOnDetections()
+    await playTheClip()
+
+    // Act
+    await act(() => router.navigate('/cameras/camera-1'))
+
+    // Assert
+    expect(screen.getByLabelText('Front Door', { selector: 'video' })).toBeInTheDocument()
+    expect(screen.queryByLabelText('Camille', { selector: 'video' })).not.toBeInTheDocument()
+  })
+
   it('PlayingClip_ShouldOfferTheActionsOfTheDetectionsPage_WhenTheUserOpensTheMenuOfTheClipInTheView', async () => {
     // Arrange
     fakeNetwork({
