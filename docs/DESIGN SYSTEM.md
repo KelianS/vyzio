@@ -278,8 +278,8 @@ help trigger follows the name's last word. On a phone, the control's nature sets
 short control (a switch, a number) stands beside the name, on one row of a grouped list, the
 number field sized to its value and unit; a long one (a list, a text, a slider) goes under the
 name. A value always reads in full ink. A page lists its most common setting first; the rare ones go
-to `Avancé`, except on a camera's `Connexion`, which carries its access and protocols in place
-(CAM-61).
+to `Avancé`, except on a camera's `Connexion`, which carries its address, account and protocols
+in place (CAM-61).
 
 **An inherited value reads by a lock beside its field**, never by a subtitle: only a setting with a
 real parent value has one (a camera's duration follows the whole installation's); a setting with no
