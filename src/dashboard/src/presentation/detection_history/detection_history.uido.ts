@@ -4,8 +4,8 @@ import type { DetectionLabel } from '../../domain/entities/detection_label.entit
 import type { Profile } from '../../domain/entities/profile.entity'
 import { ANY_DAY, type DayFilter } from './day_filter'
 
-/** The sheet the page shows: its filter, the playing clip's actions, or who the clip shows. */
-export type DetectionSheet = 'filter' | 'actions' | 'identity'
+/** The sheet the page shows: its filter; the playing clip carries its own (HIST-18). */
+export type DetectionSheet = 'filter'
 
 /** An axis of the filter that holds several values at once (HIST-03). */
 export type FilterAxis = 'camera' | 'profile' | 'label'
@@ -30,8 +30,6 @@ export interface DetectionHistoryUido {
   filters: Record<FilterAxis, string[]>
   filterDay: DayFilter
 
-  /** The detection whose deletion waits for its confirmation. */
-  deletingEventId: string | null
   /** The detection whose video turned out erased with another one. */
   clipGoneEventId: string | null
 }
@@ -53,7 +51,6 @@ export function buildInitialDetectionHistoryUido(cameraId = ''): DetectionHistor
     filters: { camera: cameraId ? [cameraId] : [], profile: [], label: [] },
     filterDay: ANY_DAY,
 
-    deletingEventId: null,
     clipGoneEventId: null,
   }
 }

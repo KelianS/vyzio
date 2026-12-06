@@ -1,8 +1,7 @@
 import type { ToastTone } from '../../common/components/toast'
-import { ApiErrorCode, AppErrorKind, toastError } from '../../common/errors/app_error'
+import { toastError } from '../../common/errors/app_error'
 import { toAppError } from '../../common/errors/to_app_error'
 import type { DetectionHistoryQuery } from '../../domain/entities/detection_history.entity'
-import type { Profile } from '../../domain/entities/profile.entity'
 import type { DetectionHistoryContainer } from '../../infrastructure/providers/detection_history.container'
 import type { DetectionHistoryAction } from './detection_history.actions'
 import type { DayFilter } from './day_filter'
@@ -94,27 +93,11 @@ export function buildDetectionHistoryPresenter({
       dispatch({ type: 'SHEET_CLOSED' })
     },
 
-    async onCorrect(eventId: string, profile: Profile | null): Promise<void> {
-      dispatch({ type: 'SHEET_CLOSED' })
-      try {
-        await container.correctDetectionIdentity.execute(eventId, profile?.id ?? null)
-        dispatch({
-          type: 'CORRECT_SUCCEEDED',
-          eventId,
-          identity: profile?.name ?? null,
-          profileId: profile?.id ?? null,
-        })
-        toast(profile ? 'Reconnaissance corrigée' : 'Identité retirée', 'success')
-      } catch (e) {
-        toastError(toast, toAppError(e), 'La correction de l’identité n’a pas abouti.')
-      }
+    onCorrected(eventId: string, identity: string | null, profileId: string | null) {
+      dispatch({ type: 'CORRECT_SUCCEEDED', eventId, identity, profileId })
     },
-
-    onAskDelete(eventId: string) {
-      dispatch({ type: 'DELETE_ASKED', eventId })
-    },
-    onDismissDelete() {
-      dispatch({ type: 'DELETE_DISMISSED' })
+    onDeleted(eventId: string) {
+      dispatch({ type: 'DELETE_SUCCEEDED', eventId })
     },
 
     onVideoFailed(eventId: string): Promise<void> {
@@ -125,43 +108,5 @@ export function buildDetectionHistoryPresenter({
         toast,
       )
     },
-
-    async onDelete(eventId: string): Promise<void> {
-      try {
-        await container.deleteDetection.execute(eventId)
-        dispatch({ type: 'DELETE_SUCCEEDED', eventId })
-        toast('Détection supprimée.', 'info')
-      } catch (e) {
-        const error = toAppError(e)
-        // Already gone is the outcome asked for, said as such, never a failure to retry.
-        if (error.kind === AppErrorKind.NotFound) {
-          dispatch({ type: 'DELETE_SUCCEEDED', eventId })
-          toast('Cette détection n’existe plus.', 'info')
-          return
-        }
-        dispatch({ type: 'DELETE_DISMISSED' })
-        // A detection still being filmed is a rule to wait for, not a breakdown to photograph.
-        if (
-          error.code === ApiErrorCode.DetectionInProgress &&
-          error.kind === AppErrorKind.Unknown
-        ) {
-          toast(error.message, 'info')
-          return
-        }
-        toastError(toast, error, failureSentence(error.code))
-      }
-    },
-  }
-}
-
-/** Whether anything is already gone decides what a retry means (HIST-14). */
-function failureSentence(code: string | undefined): string | undefined {
-  switch (code) {
-    case ApiErrorCode.ErasureFailed:
-      return 'La surveillance n’a pas pu supprimer cette détection : rien n’a été effacé. Réessayez dans un instant.'
-    case ApiErrorCode.ErasureIncomplete:
-      return 'La détection n’a été effacée qu’en partie. Réessayez pour terminer.'
-    default:
-      return undefined
   }
 }

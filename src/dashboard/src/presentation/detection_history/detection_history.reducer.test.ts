@@ -171,20 +171,6 @@ describe('detectionHistoryReducer', () => {
     expect(next.playingId).toBe('e3')
   })
 
-  it.each(['actions', 'identity'] as const)(
-    'detectionHistoryReducer_ShouldHoldTheClip_WhenItEndsWhileItsActionsAreOpen (%s)',
-    (sheet) => {
-      // Arrange
-      const acting = { ...read, playingId: 'e1', sheet }
-
-      // Act
-      const next = detectionHistoryReducer(acting, { type: 'CLIP_ENDED', eventId: 'e1' })
-
-      // Assert
-      expect(next.playingId).toBe('e1')
-    },
-  )
-
   it('detectionHistoryReducer_ShouldNameOnlyTheCorrectedDetection_WhenTheCorrectionSucceeds', () => {
     // Arrange & Act
     const next = detectionHistoryReducer(read, {
@@ -200,20 +186,19 @@ describe('detectionHistoryReducer', () => {
 
   it('detectionHistoryReducer_ShouldDropTheDeletedClipAndPlayTheNext_WhenThePlayingOneIsDeleted', () => {
     // Arrange
-    const deleting = { ...read, playingId: 'e2', deletingEventId: 'e2' }
+    const deleting = { ...read, playingId: 'e2' }
 
     // Act
     const next = detectionHistoryReducer(deleting, { type: 'DELETE_SUCCEEDED', eventId: 'e2' })
 
     // Assert
     expect(next.items.map((item) => item.eventId)).toEqual(['e1', 'e3'])
-    expect(next.deletingEventId).toBeNull()
     expect(next.playingId).toBe('e3')
   })
 
   it('detectionHistoryReducer_ShouldKeepThePlayingClip_WhenAnotherOneIsDeleted', () => {
     // Arrange
-    const deleting = { ...read, playingId: 'e1', deletingEventId: 'e3' }
+    const deleting = { ...read, playingId: 'e1' }
 
     // Act
     const next = detectionHistoryReducer(deleting, { type: 'DELETE_SUCCEEDED', eventId: 'e3' })

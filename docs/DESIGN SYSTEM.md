@@ -407,7 +407,7 @@ A picture the user watches and drives is **a screen of its own, with its own rou
 over a page: the back button returns to the previous page, home when there is nothing to go back to.
 
 - **Upright**, the picture fills the width under the bar, in its own shape, nothing cropped; what acts
-  on it sits below, in tabs. A caption or a pill over the picture (`Revenir au direct`) sits on a
+  on it sits below, in tabs. A caption or a control over the picture (a clip's `⋯`) sits on a
   translucent dark plate so it reads over any image.
 - **Full screen** (landscape, or the `Plein écran` button), the picture goes edge to edge and the
   controls lie over it, translucent; they fade after a few seconds without a gesture and come back on a

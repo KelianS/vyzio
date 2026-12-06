@@ -21,7 +21,7 @@ const longHistory = Array.from({ length: 14 }, (_, index) =>
 
 // The camera view: the picture, then Contrôles and Détections (LIVE-19, LIVE-20).
 test.describe('Camera view', () => {
-  test('CameraView_ShouldPlayTheDetectionInPlaceOfTheLiveThenGoBack_WhenTheUserTapsItThenRevenirAuDirect', async ({
+  test('CameraView_ShouldOfferTheClipsActionsThenBringTheLiveBack_WhenTheUserPlaysAClipThenGoesToControles', async ({
     page,
   }) => {
     await installFakeBackend(
@@ -50,7 +50,13 @@ test.describe('Camera view', () => {
     await expect(clip).toHaveAttribute('src', /\/api\/detection-events\/e1\/clip$/)
     await expect(live).toHaveCount(0)
 
-    await page.getByRole('button', { name: 'Revenir au direct' }).click()
+    await page.getByRole('button', { name: 'Plus d’actions' }).click()
+    const actions = page.getByRole('dialog')
+    await expect(actions.getByRole('button', { name: /Télécharger la vidéo/ })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(actions).toHaveCount(0)
+
+    await page.getByRole('tab', { name: 'Contrôles' }).click()
 
     await expect(live).toBeVisible()
     await expect(clip).toHaveCount(0)

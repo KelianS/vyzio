@@ -28,7 +28,5 @@ export type DetectionHistoryAction =
       identity: string | null
       profileId: string | null
     }
-  | { type: 'DELETE_ASKED'; eventId: string }
-  | { type: 'DELETE_DISMISSED' }
   | { type: 'DELETE_SUCCEEDED'; eventId: string }
   | { type: 'CLIP_GONE'; eventId: string }

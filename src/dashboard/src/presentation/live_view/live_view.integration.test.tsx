@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import userEvent from '@testing-library/user-event'
 import type { PtzPreset } from '../../domain/entities/ptz_preset.entity'
@@ -1255,6 +1255,7 @@ describe('LiveViewScreen', () => {
 describe('LiveView detections', () => {
   const HISTORY = 'GET /api/detection-events/history'
   const LABELS = 'GET /api/detection-labels/camera'
+  const PROFILES = 'GET /api/profiles'
   const PERSON = { value: 'person', displayName: 'Personne' }
 
   function clip(overrides: Partial<DetectionEvent> = {}): DetectionEvent {
@@ -1299,7 +1300,17 @@ describe('LiveView detections', () => {
     expect(screen.getByRole('tab', { name: 'Détections' }).children).toHaveLength(0)
   })
 
-  it('onPlayClip_ShouldPlayTheDetectionInPlaceOfTheLiveThenGoBackToIt_WhenTheUserTapsItThenRevenirAuDirect', async () => {
+  async function playTheClip() {
+    await userEvent.click(await screen.findByRole('button', { name: /Camille/ }))
+    return screen.getByLabelText('Camille', { selector: 'video' })
+  }
+
+  async function openTheClipMenu() {
+    await userEvent.click(screen.getByRole('button', { name: 'Plus d’actions' }))
+    return screen.findByRole('dialog')
+  }
+
+  it('onPlayClip_ShouldPlayTheDetectionInPlaceOfTheLiveWithNoWayBackOverIt_WhenTheUserTapsIt', async () => {
     // Arrange
     fakeNetwork({
       [HISTORY]: ok({ items: [clip()], nextCursor: null }),
@@ -1308,16 +1319,122 @@ describe('LiveView detections', () => {
     renderOnDetections()
 
     // Act
-    await userEvent.click(await screen.findByRole('button', { name: /Camille/ }))
-    const played = screen.getByLabelText('Camille', { selector: 'video' })
-    const live = screen.queryByLabelText('Front Door', { selector: 'video' })
-    await userEvent.click(screen.getByRole('button', { name: 'Revenir au direct' }))
+    const played = await playTheClip()
 
     // Assert
     expect(played).toHaveAttribute('src', '/api/detection-events/event-1/clip')
-    expect(live).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Front Door', { selector: 'video' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Revenir au direct' })).not.toBeInTheDocument()
+  })
+
+  it('chooseTab_ShouldBringTheLiveBack_WhenTheUserLeavesTheClipForControles', async () => {
+    // Arrange
+    fakeNetwork({
+      [HISTORY]: ok({ items: [clip()], nextCursor: null }),
+      [LABELS]: ok([PERSON]),
+    })
+    renderOnDetections()
+    await playTheClip()
+
+    // Act
+    await userEvent.click(screen.getByRole('tab', { name: 'Contrôles' }))
+
+    // Assert
     expect(screen.getByLabelText('Front Door', { selector: 'video' })).toBeInTheDocument()
     expect(screen.queryByLabelText('Camille', { selector: 'video' })).not.toBeInTheDocument()
+  })
+
+  it('LiveView_ShouldBringTheLiveBack_WhenTheAddressLeavesTheDetectionsWithoutATap', async () => {
+    // Arrange
+    fakeNetwork({
+      [HISTORY]: ok({ items: [clip()], nextCursor: null }),
+      [LABELS]: ok([PERSON]),
+    })
+    const { router } = renderOnDetections()
+    await playTheClip()
+
+    // Act
+    await act(() => router.navigate('/cameras/camera-1'))
+
+    // Assert
+    expect(screen.getByLabelText('Front Door', { selector: 'video' })).toBeInTheDocument()
+    expect(screen.queryByLabelText('Camille', { selector: 'video' })).not.toBeInTheDocument()
+  })
+
+  it('PlayingClip_ShouldOfferTheActionsOfTheDetectionsPage_WhenTheUserOpensTheMenuOfTheClipInTheView', async () => {
+    // Arrange
+    fakeNetwork({
+      [HISTORY]: ok({ items: [clip()], nextCursor: null }),
+      [LABELS]: ok([PERSON]),
+      [PROFILES]: ok([]),
+    })
+    renderOnDetections()
+    await playTheClip()
+
+    // Act
+    const actions = await openTheClipMenu()
+
+    // Assert
+    expect(
+      within(actions).getByRole('button', { name: 'Corriger la reconnaissance' }),
+    ).toBeInTheDocument()
+    expect(
+      within(actions).getByRole('button', { name: /Télécharger la vidéo/ }),
+    ).toBeInTheDocument()
+    expect(within(actions).getByRole('button', { name: 'Supprimer' })).toBeInTheDocument()
+  })
+
+  it('onDownload_ShouldSaveTheClipOnThisDeviceUnderItsCameraAndMoment_WhenTheUserDownloadsItFromTheView', async () => {
+    // Arrange
+    fakeNetwork({
+      [HISTORY]: ok({ items: [clip({ occurredAt: '2026-11-16T16:46:00' })], nextCursor: null }),
+      [LABELS]: ok([PERSON]),
+      [PROFILES]: ok([]),
+    })
+    renderOnDetections()
+    await playTheClip()
+    // jsdom navigates on a link's click: the browser's save is what is watched, not done.
+    const save = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined)
+    const actions = await openTheClipMenu()
+
+    // Act
+    await userEvent.click(within(actions).getByRole('button', { name: /Télécharger la vidéo/ }))
+
+    // Assert
+    expect(save.mock.contexts).toEqual([
+      expect.objectContaining({
+        href: expect.stringMatching(/\/api\/detection-events\/event-1\/clip$/),
+        download: 'Front Door 2026-11-16 16h46.mp4',
+      }),
+    ])
+    save.mockRestore()
+  })
+
+  it('onClipDeleted_ShouldGiveThePictureBackToTheLiveAndDropTheRow_WhenTheUserDeletesThePlayingClip', async () => {
+    // Arrange
+    const network = fakeNetwork({
+      [HISTORY]: ok({ items: [clip()], nextCursor: null }),
+      [LABELS]: ok([PERSON]),
+      [PROFILES]: ok([]),
+      'DELETE /api/detection-events/event-1': ok(),
+    })
+    renderOnDetections()
+    await playTheClip()
+    const actions = await openTheClipMenu()
+    await userEvent.click(within(actions).getByRole('button', { name: 'Supprimer' }))
+
+    // Act
+    await userEvent.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Supprimer' }),
+    )
+
+    // Assert
+    expect(await screen.findByText('Détection supprimée.')).toBeInTheDocument()
+    expect(screen.getByLabelText('Front Door', { selector: 'video' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Camille/ })).not.toBeInTheDocument()
+    expect(network.sent).toContainEqual(
+      expect.objectContaining({ route: 'DELETE /api/detection-events/event-1' }),
+    )
   })
 
   it('onOpenClips_ShouldListOnlyThisCameraWithAWayToAllItsDetections_WhenTheTabOpens', async () => {

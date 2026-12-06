@@ -36,7 +36,6 @@ export function ClipActionsSheet({
           {
             key: 'download',
             title: 'Télécharger la vidéo',
-            detail: 'Sur cet appareil, pour la garder ou la partager.',
             onPick: onDownload,
           },
         ]

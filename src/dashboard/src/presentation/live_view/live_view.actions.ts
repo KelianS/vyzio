@@ -32,6 +32,8 @@ export type LiveViewAction =
   | { type: 'CLIPS_FAILED'; error: AppError }
   | { type: 'CLIP_PLAYED'; eventId: string }
   | { type: 'LIVE_RESUMED' }
+  | { type: 'CLIP_CORRECTED'; eventId: string; identity: string | null; profileId: string | null }
+  | { type: 'CLIP_DELETED'; eventId: string }
   | { type: 'CLIP_GONE'; eventId: string }
   | { type: 'PRIVACY_STARTED' }
   | { type: 'PRIVACY_FINISHED' }

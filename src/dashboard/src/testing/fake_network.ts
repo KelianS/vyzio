@@ -4,6 +4,7 @@ interface FakeAnswer {
   readonly status?: number
   readonly body?: unknown
   readonly delayMs?: number
+  readonly until?: Promise<void>
 }
 
 interface SentRequest {
@@ -31,6 +32,13 @@ export function late(answer: FakeAnswer, delayMs: number): FakeAnswer {
   return { ...answer, delayMs }
 }
 
+/** The same answer, sent only once the test releases it, to act while the request is on its way. */
+export function held(answer: FakeAnswer): { answer: FakeAnswer; release: () => void } {
+  let release: () => void = () => undefined
+  const until = new Promise<void>((resolve) => (release = resolve))
+  return { answer: { ...answer, until }, release }
+}
+
 /** Shaped like every error the API returns: a ProblemDetails carrying its code (BACKEND-18). */
 export function failure(status: number, code?: string, detail?: string): FakeAnswer {
   return { status, body: { status, code, detail } }
@@ -53,6 +61,7 @@ export function fakeNetwork(routes: Record<string, FakeAnswer>) {
       sent.push({ route, query: url.search, body })
 
       const answer = table.get(route) ?? failure(501, 'no_fake', `no fake answer for ${route}`)
+      if (answer.until) await answer.until
       if (answer.delayMs) await new Promise((resolve) => setTimeout(resolve, answer.delayMs))
       const status = answer.status ?? 200
       return new Response(answer.body === undefined ? null : JSON.stringify(answer.body), {

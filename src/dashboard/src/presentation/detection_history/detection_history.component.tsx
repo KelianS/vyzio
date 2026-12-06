@@ -1,24 +1,19 @@
 import { useEffect, useMemo, useReducer } from 'react'
 import { useSearchParams } from 'react-router'
-import { ChevronDown, Ellipsis, ListFilter, X } from 'lucide-react'
+import { ChevronDown, ListFilter, X } from 'lucide-react'
 import { useToast } from '../../common/components/toast'
 import { HelpNotes, HelpQuestion } from '../../common/components/help_notes'
-import { ConfirmModal } from '../../common/components/confirm_modal'
 import { ReadFailure } from '../../common/components/error_message'
 import { PageHeader } from '../../common/components/page_header'
-import { PressableControl } from '../../common/components/pressable'
 import { SecondaryButton } from '../../common/components/secondary_button'
 import { TopBarIconButton } from '../../common/components/top_bar'
 import { EmptyState } from '../../common/components/empty_state'
 import { Loading } from '../../common/components/loading'
 import { ClipList } from '../../common/detection/clip_list'
-import { ClipPlayer } from '../../common/detection/clip_player'
 import { PLAYER_FRAME, StickyPlayer } from '../../common/detection/sticky_player'
-import { clipFileName, clipUrl } from '../../common/detection/detection_formatters'
 import { usePresenter } from '../../common/presenter/use_presenter'
 import { useAppContainer } from '../../infrastructure/providers/app_container.context'
 import { useRootStore } from '../../infrastructure/store/root.store'
-import type { DetectionEvent } from '../../domain/entities/detection_event.entity'
 import type { DetectionHistoryQuery } from '../../domain/entities/detection_history.entity'
 import { buildDetectionHistoryPresenter } from './detection_history.presenter'
 import {
@@ -32,7 +27,7 @@ import {
 } from './detection_history.uido'
 import { FilterSheet } from './components/filter_sheet'
 import { dayLabel, dayRange, type DayFilter } from './day_filter'
-import { ClipActionsSheet, IdentitySheet } from './components/clip_sheets'
+import { PlayingClip } from '../playing_clip/playing_clip.component'
 
 const PAGE_SIZE = 20
 
@@ -49,14 +44,6 @@ function historyQuery(
     ...dayRange(day, new Date()),
     limit: PAGE_SIZE,
   }
-}
-
-/** Saved on this device by the browser, never through a third party (HIST-19). */
-function download(apiBaseUrl: string, event: DetectionEvent) {
-  const link = document.createElement('a')
-  link.href = clipUrl(apiBaseUrl, event.eventId)
-  link.download = clipFileName(event)
-  link.click()
 }
 
 /** The Détections page (HIST-18): the player on top, the clips by day below, one after another. */
@@ -152,28 +139,18 @@ export function DetectionHistoryView() {
       ) : (
         <>
           <StickyPlayer>
-            <ClipPlayer
+            <PlayingClip
+              key={playing.eventId}
               event={playing}
               labels={uido.detectionLabels}
-              apiBaseUrl={apiBaseUrl}
               clipGone={uido.clipGoneEventId === playing.eventId}
               withCamera
               className={PLAYER_FRAME}
               onVideoError={() => void presenter.onVideoFailed(playing.eventId)}
               onEnded={() => presenter.onClipEnded(playing.eventId)}
-            >
-              <PressableControl>
-                <button
-                  type="button"
-                  aria-label="Plus d’actions"
-                  aria-haspopup="dialog"
-                  onClick={() => presenter.onOpenSheet('actions')}
-                  className="absolute top-2.5 right-2.5 flex size-11 items-center justify-center rounded-full bg-glass outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                >
-                  <Ellipsis className="size-5" aria-hidden="true" />
-                </button>
-              </PressableControl>
-            </ClipPlayer>
+              onCorrected={presenter.onCorrected}
+              onDeleted={presenter.onDeleted}
+            />
           </StickyPlayer>
 
           <ClipList
@@ -236,41 +213,6 @@ export function DetectionHistoryView() {
           onClear={presenter.onClearFilter}
           onDay={presenter.onFilterDay}
           onClose={presenter.onCloseSheet}
-        />
-      )}
-      {uido.sheet === 'actions' && playing && (
-        <ClipActionsSheet
-          event={playing}
-          labels={uido.detectionLabels}
-          downloadable={
-            playing.hasClip && !playing.mediaExpired && uido.clipGoneEventId !== playing.eventId
-          }
-          onCorrect={() => presenter.onOpenSheet('identity')}
-          onDownload={() => {
-            download(apiBaseUrl, playing)
-            presenter.onCloseSheet()
-          }}
-          onDelete={() => presenter.onAskDelete(playing.eventId)}
-          onClose={presenter.onCloseSheet}
-        />
-      )}
-      {uido.sheet === 'identity' && playing && (
-        <IdentitySheet
-          event={playing}
-          profiles={uido.profiles}
-          onPick={(profile) => void presenter.onCorrect(playing.eventId, profile)}
-          onClose={presenter.onCloseSheet}
-        />
-      )}
-
-      {uido.deletingEventId && (
-        <ConfirmModal
-          title="Supprimer cette détection ?"
-          body="La détection et sa vidéo seront effacées."
-          confirmLabel="Supprimer"
-          tone="danger"
-          onConfirm={() => presenter.onDelete(uido.deletingEventId!)}
-          onCancel={presenter.onDismissDelete}
         />
       )}
     </main>

@@ -11,7 +11,6 @@ import { StatusMark } from '../../common/components/status_mark'
 import { TechnicalDetails } from '../../common/components/technical_details'
 import { TopBarIconLink } from '../../common/components/top_bar'
 import { OrientationUnavailable } from '../../common/components/orientation_unavailable'
-import { ClipPlayer } from '../../common/detection/clip_player'
 import { PLAYER_FRAME, STICKY_WELL } from '../../common/detection/sticky_player'
 import { cameraMark, cutLine } from '../../common/camera/camera_status'
 import { usePresenter } from '../../common/presenter/use_presenter'
@@ -27,6 +26,7 @@ import { useAppContainer } from '../../infrastructure/providers/app_container.co
 import { useRootStore } from '../../infrastructure/store/root.store'
 import { buildCamerasPresenter } from '../cameras/cameras.presenter'
 import { CameraClips } from './components/camera_clips'
+import { PlayingClip } from '../playing_clip/playing_clip.component'
 import { LIVE_CONTROL } from './components/live_control'
 import { fading } from '../../common/motion/fading'
 import { LiveVideo } from './components/live_video'
@@ -190,6 +190,11 @@ export function LiveView({ camera }: { camera: Camera }) {
   }, [presenter, cameraId, steerable])
 
   useEffect(() => presenter.onClose, [presenter])
+
+  // Leaving the clips, by a tab, the browser or a link, gives the picture back to the live (LIVE-20).
+  useEffect(() => {
+    if (tab !== ViewTab.Detections) presenter.onBackToLive()
+  }, [presenter, tab])
 
   const frigateName = camera.frigateCameraName
   useEffect(() => {
@@ -368,27 +373,17 @@ export function LiveView({ camera }: { camera: Camera }) {
   const well = (): ReactNode => {
     if (playing)
       return (
-        <ClipPlayer
+        <PlayingClip
           key={playing.eventId}
           event={playing}
           labels={uido.clipLabels}
-          apiBaseUrl={apiBaseUrl}
           clipGone={uido.clipGoneId === playing.eventId}
           // Beside its list on a wide screen (LIVE-19), the clip keeps the live's place and size (UI-39).
           className={cn(PLAYER_FRAME, 'lg:max-h-none')}
           onVideoError={() => void presenter.onClipFailed(playing.eventId)}
-        >
-          <PressableControl>
-            <button
-              type="button"
-              onClick={presenter.onBackToLive}
-              className="absolute top-2.5 left-2.5 flex h-11 items-center gap-2 rounded-full bg-glass px-4 text-label font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-            >
-              <span className="size-2 rounded-full bg-success" aria-hidden="true" />
-              Revenir au direct
-            </button>
-          </PressableControl>
-        </ClipPlayer>
+          onCorrected={presenter.onClipCorrected}
+          onDeleted={presenter.onClipDeleted}
+        />
       )
     switch (picture) {
       case PictureState.Cut:
