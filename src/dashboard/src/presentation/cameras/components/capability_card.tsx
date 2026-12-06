@@ -59,7 +59,7 @@ export function CapabilityCard({
               <h3 className="text-row font-semibold">{title}</h3>
               {mark && <StatusMark {...mark} />}
             </span>
-            {/* Only an exception is written in words, under the title (UI-31). */}
+            {/* An exception in words, or what a line holds, such as the address and account (UI-31). */}
             {subtitle && <span className="text-body text-muted-foreground">{subtitle}</span>}
           </span>
           <ChevronDown
