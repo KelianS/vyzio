@@ -67,8 +67,9 @@ internal sealed class CapturedTcpCamera : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         await _stop.CancelAsync();
-        _listener.Stop();
+        // Stopped only once the loop ended: an accept on a stopped listener throws "Not listening", not a cancellation.
         await _loop;
+        _listener.Stop();
         _stop.Dispose();
         if (_unanswered.Count > 0)
             throw new InvalidOperationException($"{_variant} has no captured answer to: {string.Join(" | ", _unanswered)}");
