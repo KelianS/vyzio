@@ -15,14 +15,14 @@ export const STREAM_LABEL = CAPABILITY_LABELS.stream
 
 /** The way out of a stream that does not answer, wherever it is said: both places it can be fixed (CAM-24). */
 export const STREAM_REPAIR =
-  'vérifiez l’adresse et le compte de la caméra dans Avancé, puis les options du flux vidéo.'
+  'vérifiez l’adresse et le compte de la caméra dans Accès, puis les options du flux vidéo.'
 
 /** Why a capability test cannot run, next to every button it greys out (CAM-08). */
 export const TESTS_SUSPENDED =
   'Les autres capacités se vérifient une fois que le flux vidéo fonctionne.'
 
 const IMAGE_DOES_NOT_ARRIVE =
-  'La caméra répond, mais son image n’arrive pas : vérifiez le compte de la caméra dans Avancé, puis les options du flux vidéo.'
+  'La caméra répond, mais son image n’arrive pas : vérifiez le compte de la caméra dans Accès, puis les options du flux vidéo.'
 
 // Why the stream's check failed, by what the camera answers now; config_error is the camera's, not the stream's (UI-01).
 const STREAM_FAILURE_LINES: Record<string, string> = {

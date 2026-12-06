@@ -9,7 +9,6 @@ import { DeleteAction } from '../../common/components/delete_action'
 import type { Camera } from '../../domain/entities/camera.entity'
 import { SettingsPage, SettingsSection } from '../../common/settings/settings_page'
 import { HelpNotes, HelpQuestion } from '../../common/components/help_notes'
-import { AdvancedFold } from '../../common/settings/advanced'
 import { SecondaryButton } from '../../common/components/secondary_button'
 import { CapabilitySection } from './components/capability_section'
 import { CameraNotFound } from './components/camera_not_found'
@@ -48,7 +47,7 @@ export function CameraConnectionView() {
     },
   ]
 
-  // How Vyzio reaches the camera itself: rare, in its Avancé fold (DESIGN SYSTEM § Folds).
+  // How Vyzio reaches the camera itself, the first level of its connection (CAM-17).
   const access: SettingDeclaration[] = [
     {
       id: 'connection-host',
@@ -151,59 +150,59 @@ export function CameraConnectionView() {
           />
         </SettingsSection>
 
-        <AdvancedFold lede="Comment Vyzio joint cette caméra.">
+        <SettingsSection title="Accès">
           <SettingsList settings={access} />
+        </SettingsSection>
 
-          <div className="flex flex-col gap-4">
-            <ProtocolList
-              loading={uido.protocolsLoading}
-              readError={uido.protocolsError}
-              onRetryRead={() => presenter.onLoad(cameraId)}
-            >
-              {uido.protocols.map((entry) => {
-                const key = protocolKey(entry.protocol)
-                return (
-                  <ProtocolCard
-                    key={entry.protocol}
-                    entry={entry}
-                    values={draft.values[key]}
-                    onChange={(patch) => setProtocol(entry.protocol, patch)}
-                    usedBy={uido.bindings
-                      .filter((b) => b.isConfigured && b.protocol === entry.protocol)
-                      .map((b) => CAPABILITY_LABELS[b.capability])}
-                    edited={draft.values[key] !== draft.saved[key]}
-                    checking={uido.checking[entry.protocol] === true}
-                    removing={uido.removing[entry.protocol] === true}
-                    onCheck={() => void presenter.onCheckProtocol(cameraId, entry.protocol)}
-                    onRemove={() => presenter.onRemoveProtocol(cameraId, entry.protocol)}
-                  />
-                )
-              })}
-            </ProtocolList>
-            {!uido.protocolsLoading && !uido.protocolsError && (
-              <div className="flex flex-wrap items-center gap-2">
-                <SecondaryButton
-                  icon={Search}
-                  type="button"
-                  size="sm"
-                  disabled={uido.searchingProtocols}
-                  onClick={() => void presenter.onSearchProtocols(cameraId)}
-                >
-                  {uido.searchingProtocols ? 'Recherche…' : 'Rechercher les protocoles'}
-                </SecondaryButton>
-                {/* Adding by hand is the way out when the search finds nothing (CAM-64). */}
-                <AddProtocol
-                  protocols={uido.protocols}
-                  open={uido.protocolFormOpen}
-                  adding={uido.addingProtocol}
-                  onOpen={presenter.onOpenProtocolForm}
-                  onClose={presenter.onCloseProtocolForm}
-                  onAdd={(addition) => void presenter.onAddProtocol(cameraId, addition)}
+        <div className="flex flex-col gap-4">
+          <ProtocolList
+            loading={uido.protocolsLoading}
+            readError={uido.protocolsError}
+            onRetryRead={() => presenter.onLoad(cameraId)}
+          >
+            {uido.protocols.map((entry) => {
+              const key = protocolKey(entry.protocol)
+              return (
+                <ProtocolCard
+                  key={entry.protocol}
+                  entry={entry}
+                  values={draft.values[key]}
+                  onChange={(patch) => setProtocol(entry.protocol, patch)}
+                  usedBy={uido.bindings
+                    .filter((b) => b.isConfigured && b.protocol === entry.protocol)
+                    .map((b) => CAPABILITY_LABELS[b.capability])}
+                  edited={draft.values[key] !== draft.saved[key]}
+                  checking={uido.checking[entry.protocol] === true}
+                  removing={uido.removing[entry.protocol] === true}
+                  onCheck={() => void presenter.onCheckProtocol(cameraId, entry.protocol)}
+                  onRemove={() => presenter.onRemoveProtocol(cameraId, entry.protocol)}
                 />
-              </div>
-            )}
-          </div>
-        </AdvancedFold>
+              )
+            })}
+          </ProtocolList>
+          {!uido.protocolsLoading && !uido.protocolsError && (
+            <div className="flex flex-wrap items-center gap-2">
+              <SecondaryButton
+                icon={Search}
+                type="button"
+                size="sm"
+                disabled={uido.searchingProtocols}
+                onClick={() => void presenter.onSearchProtocols(cameraId)}
+              >
+                {uido.searchingProtocols ? 'Recherche…' : 'Rechercher les protocoles'}
+              </SecondaryButton>
+              {/* Adding by hand is the way out when the search finds nothing (CAM-64). */}
+              <AddProtocol
+                protocols={uido.protocols}
+                open={uido.protocolFormOpen}
+                adding={uido.addingProtocol}
+                onOpen={presenter.onOpenProtocolForm}
+                onClose={presenter.onCloseProtocolForm}
+                onAdd={(addition) => void presenter.onAddProtocol(cameraId, addition)}
+              />
+            </div>
+          )}
+        </div>
 
         <DeleteAction
           label="Supprimer cette caméra"
@@ -222,13 +221,13 @@ export function CameraConnectionView() {
           <HelpQuestion title="Une vérification échoue">
             <p>
               Commencez par le flux vidéo : les autres capacités passent par lui. S’il échoue,
-              corrigez l’adresse ou le compte de la caméra dans Avancé, ou la façon de lire les
+              corrigez l’adresse ou le compte de la caméra dans Accès, ou la façon de lire les
               images dans les options du flux, enregistrez, puis relancez « Vérifier ».
             </p>
             <p>
               Une capacité qui dit que la caméra ne répond pas attend qu’elle soit allumée ; une
               caméra sur batterie se réveille depuis son application. Une capacité dont le compte
-              est refusé se corrige dans Avancé.
+              est refusé se corrige dans Accès.
             </p>
             <p>
               Une capacité dont la vérification échoue n’est jamais proposée comme active, et la

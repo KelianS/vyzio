@@ -6,14 +6,12 @@ import {
   makeFakeProtocol,
 } from './fixtures/fake_backend'
 
-/** The Avancé fold that ends the camera's Connexion tab, opened in place. */
-async function openAdvanced(page: Page) {
+/** The camera's Connexion tab, where its access and its protocols sit. */
+async function openConnection(page: Page) {
   await page.goto('/settings/cameras/camera-1/connection')
-  await page.locator('summary', { hasText: /^Avancé/ }).click()
-  return page.getByRole('region', { name: 'Protocoles' })
 }
 
-/** One protocol's card in Avancé, by its title. */
+/** One protocol's card in Protocoles, by its title. */
 function protocolCard(page: Page, name: string) {
   return page
     .getByRole('region', { name: 'Protocoles' })
@@ -50,10 +48,10 @@ test.describe('CameraConnectionView', () => {
     await expect(page.getByRole('heading', { name: 'Portail' })).toBeVisible()
   })
 
-  test('CameraConnectionView_ShouldSaveTheStreamAddressThroughTheDraft_WhenTheUserFixesItInAdvanced', async ({
+  test('CameraConnectionView_ShouldSaveTheStreamAddressThroughTheDraft_WhenTheUserFixesItsAccess', async ({
     page,
   }) => {
-    await page.locator('summary', { hasText: /^Avancé/ }).click()
+    await expect(page.getByText('Avancé')).toHaveCount(0)
     await page.getByRole('textbox', { name: 'Adresse' }).fill('192.168.1.51')
 
     const bar = page.getByRole('region', { name: 'Modifications en attente' })
@@ -87,7 +85,7 @@ test.describe('CameraConnectionView three levels', () => {
       makeFakeProtocol({ protocol: 'tapo_klap', effectivePort: 80 }),
     ]
     await installFakeBackend(page, state)
-    await openAdvanced(page)
+    await openConnection(page)
     const klap = protocolCard(page, 'Tapo KLAP')
     await klap.getByRole('heading', { name: 'Tapo KLAP' }).click()
     await klap.getByText('Options', { exact: true }).click()
@@ -110,7 +108,7 @@ test.describe('CameraConnectionView three levels', () => {
     page,
   }) => {
     await installFakeBackend(page, createFakeBackendState({ cameras: [makeFakeCamera()] }))
-    await openAdvanced(page)
+    await openConnection(page)
 
     await page.getByRole('button', { name: 'Ajouter un protocole' }).click()
     const form = page.getByRole('group', { name: 'Ajouter un protocole' })
@@ -293,7 +291,7 @@ test.describe('CameraConnectionView camera without protocols', () => {
     page,
   }) => {
     await installFakeBackend(page, cameraWithoutProtocols())
-    await openAdvanced(page)
+    await openConnection(page)
 
     await page.getByRole('button', { name: 'Rechercher les protocoles' }).click()
     await expect(page.getByText('Recherche terminée.')).toBeVisible()

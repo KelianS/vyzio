@@ -96,7 +96,7 @@ export function buildCameraConnectionPresenter({
     }
   }
 
-  /** The protocol boxes of Avancé; after an action a failed reread keeps them and goes to a toast. */
+  /** The protocol cards of Connexion; after an action a failed reread keeps them and goes to a toast. */
   function readProtocols(cameraId: string, listShown = false) {
     const isLatest = nextProtocolsRead()
     if (!listShown) dispatch({ type: 'PROTOCOLS_STARTED' })

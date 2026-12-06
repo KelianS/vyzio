@@ -146,7 +146,7 @@ const FAILURE_LINES: Record<ProtocolStatus, string> = {
   unreachable:
     'La caméra ne répond pas par ce moyen : vérifiez qu’elle est allumée, ou réveillez-la si elle est sur batterie, puis relancez.',
   refused:
-    'La caméra refuse le compte pour ce moyen : vérifiez le compte de la caméra, ou le compte spécifique de ce moyen, dans Avancé, puis relancez.',
+    'La caméra refuse le compte pour ce moyen : vérifiez le compte de la caméra, dans Accès, ou le compte spécifique de ce moyen dans Protocoles, puis relancez.',
   answers:
     'La dernière vérification a échoué : relancez-la, ou choisissez une autre façon de la joindre dans ses options.',
 }
