@@ -57,7 +57,7 @@
 - **HIST-04** · les clips associes a un evenement doivent etre consultables quand ils existent ;
 - **HIST-17** · la video d'une detection dont la duree de conservation est echue ne s'affiche pas en panne : son lecteur dit qu'elle n'est plus conservee, en raison de la duree choisie (UC-HIST-02) ;
 - **HIST-18** · la page « Détections » porte en haut le même lecteur que la vue d'une caméra (UC-LIVE-01 A3), et en dessous les clips groupés par jour, les plus récents d'abord, chacun avec ce qui a été vu, que l'icône de son type fait reconnaître d'un coup d'œil, sa caméra et son heure ; un toucher lit le clip ; à sa fin, le clip suivant de la liste se lit de lui-même, d'un jour au précédent, sans commande pour le régler, et après le dernier le lecteur s'arrête sur sa dernière image ; le lecteur reste sous la barre (UI-39) ; la pause, la légende du clip et ses commandes s'effacent pendant la lecture (HIST-20) ; le clip qui démarre de lui-même est amené en vue dans la liste ; les actions d'un clip sont dans son menu « ⋯ », et le filtre est une icône de la barre ;
-- **HIST-19** · un clip se télécharge depuis son menu, pour le conserver ou le partager hors de Vyzio ; le téléchargement se fait sur l'appareil qui consulte, sans passer par un service tiers (SEC-01).
+- **HIST-19** · le menu « ⋯ » d'un clip est partout où il se lit, page « Détections » comme vue d'une caméra (UC-LIVE-01), avec les mêmes actions : corriger qui il montre (UC-DET-02), le télécharger, le supprimer (UC-HIST-03) ; un clip se télécharge depuis ce menu, pour le conserver ou le partager hors de Vyzio ; le téléchargement se fait sur l'appareil qui consulte, sans passer par un service tiers (SEC-01).
 
 ## Points ouverts
 

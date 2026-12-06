@@ -90,6 +90,23 @@ export function liveViewReducer(state: LiveViewUido, action: LiveViewAction): Li
       return { ...state, playingId: action.eventId }
     case 'LIVE_RESUMED':
       return { ...state, playingId: null }
+    case 'CLIP_CORRECTED':
+      return {
+        ...state,
+        clips:
+          state.clips?.map((clip) =>
+            clip.eventId === action.eventId
+              ? { ...clip, identity: action.identity, profileId: action.profileId }
+              : clip,
+          ) ?? null,
+      }
+    // Gone from the surveillance, so gone from the list; the picture it held goes back to the live (LIVE-20).
+    case 'CLIP_DELETED':
+      return {
+        ...state,
+        clips: state.clips?.filter((clip) => clip.eventId !== action.eventId) ?? null,
+        playingId: state.playingId === action.eventId ? null : state.playingId,
+      }
     case 'CLIP_GONE':
       return { ...state, clipGoneId: action.eventId }
 

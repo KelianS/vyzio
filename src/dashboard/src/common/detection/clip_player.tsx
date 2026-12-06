@@ -46,7 +46,7 @@ export function ClipPlayer({
   className?: string
   onVideoError: () => void
   onEnded?: () => void
-  /** What the screen lays over the player, such as the way back to the live picture. */
+  /** What the screen lays over the player, such as the clip's « ⋯ ». */
   children?: ReactNode
 }) {
   const still = stillOf(event, clipGone)

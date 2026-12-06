@@ -97,12 +97,9 @@ export function detectionHistoryReducer(
     case 'CLIP_PLAYED':
       return { ...state, playingId: action.eventId, playedOnItsOwn: false }
     // The next clip plays by itself, with nothing to set; after the last, the player rests (HIST-18).
-    // While its actions are open the clip holds still, so they never land on the next one.
     case 'CLIP_ENDED': {
       const next = nextOf(state.items, action.eventId)
-      return next && state.sheet !== 'actions' && state.sheet !== 'identity'
-        ? { ...state, playingId: next.eventId, playedOnItsOwn: true }
-        : state
+      return next ? { ...state, playingId: next.eventId, playedOnItsOwn: true } : state
     }
 
     case 'SHEET_OPENED':
@@ -122,16 +119,11 @@ export function detectionHistoryReducer(
         ),
       }
 
-    case 'DELETE_ASKED':
-      return { ...state, sheet: null, deletingEventId: action.eventId }
-    case 'DELETE_DISMISSED':
-      return { ...state, deletingEventId: null }
     // Gone from the surveillance, so gone from the list without a re-read; the player moves to the next clip.
     case 'DELETE_SUCCEEDED': {
       const playing = playingClip(state)?.eventId === action.eventId
       return {
         ...state,
-        deletingEventId: null,
         playedOnItsOwn: false,
         playingId: playing
           ? (nextOf(state.items, action.eventId)?.eventId ?? null)

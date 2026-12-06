@@ -232,6 +232,14 @@ export function buildLiveViewPresenter({
       dispatch({ type: 'LIVE_RESUMED' })
     },
 
+    onClipCorrected(eventId: string, identity: string | null, profileId: string | null) {
+      dispatch({ type: 'CLIP_CORRECTED', eventId, identity, profileId })
+    },
+
+    onClipDeleted(eventId: string) {
+      dispatch({ type: 'CLIP_DELETED', eventId })
+    },
+
     onClipFailed(eventId: string) {
       return explainVideoFailure(
         history.checkDetectionClip,

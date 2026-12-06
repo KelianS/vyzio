@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { AppErrorKind, type AppError } from '../../common/errors/app_error'
 import type { PtzPreset } from '../../domain/entities/ptz_preset.entity'
+import { makeDetectionEvent } from '../../testing/detection_fixture'
 import { liveViewReducer } from './live_view.reducer'
 import { buildInitialLiveViewUido } from './live_view.uido'
 
@@ -119,6 +120,43 @@ describe('liveViewReducer', () => {
 
     // Assert
     expect(playing.playingId).toBe('event-1')
+    expect(next.playingId).toBeNull()
+  })
+
+  it('liveViewReducer_ShouldNameOnlyTheCorrectedClip_WhenTheCorrectionSucceeds', () => {
+    // Arrange
+    const listed = liveViewReducer(buildInitialLiveViewUido(), {
+      type: 'CLIPS_LOADED',
+      clips: [makeDetectionEvent({ eventId: 'e1' }), makeDetectionEvent({ eventId: 'e2' })],
+      labels: [],
+    })
+
+    // Act
+    const next = liveViewReducer(listed, {
+      type: 'CLIP_CORRECTED',
+      eventId: 'e2',
+      identity: 'Alice',
+      profileId: 'profile-1',
+    })
+
+    // Assert
+    expect(next.clips?.map((clip) => clip.identity)).toEqual([null, 'Alice'])
+  })
+
+  it('liveViewReducer_ShouldDropTheClipAndGiveThePictureBackToTheLive_WhenThePlayingClipIsDeleted', () => {
+    // Arrange
+    const listed = liveViewReducer(buildInitialLiveViewUido(), {
+      type: 'CLIPS_LOADED',
+      clips: [makeDetectionEvent({ eventId: 'e1' }), makeDetectionEvent({ eventId: 'e2' })],
+      labels: [],
+    })
+    const playing = liveViewReducer(listed, { type: 'CLIP_PLAYED', eventId: 'e1' })
+
+    // Act
+    const next = liveViewReducer(playing, { type: 'CLIP_DELETED', eventId: 'e1' })
+
+    // Assert
+    expect(next.clips?.map((clip) => clip.eventId)).toEqual(['e2'])
     expect(next.playingId).toBeNull()
   })
 })
