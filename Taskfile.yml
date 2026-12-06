@@ -120,10 +120,10 @@ tasks:
       - pnpm format:check
 
   front:typecheck:
-    desc: Type-checks the frontend without emitting (tsc --noEmit)
+    desc: Type-checks the frontend source, tests and e2e without emitting (tsc -b --noEmit)
     dir: '{{.DASHBOARD_DIR}}'
     cmds:
-      - pnpm exec tsc --noEmit
+      - pnpm exec tsc -b --noEmit
 
   # --- Backend (.NET) ---
 
