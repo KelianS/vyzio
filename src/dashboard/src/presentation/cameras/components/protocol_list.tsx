@@ -50,6 +50,7 @@ export function ProtocolCard({
   onChange,
   usedBy,
   edited,
+  saving,
   checking,
   removing,
   onCheck,
@@ -62,6 +63,8 @@ export function ProtocolCard({
   usedBy: string[]
   /** Its settings differ from what is saved. */
   edited: boolean
+  /** A save under way, which the password field shows it checks. */
+  saving: boolean
   checking: boolean
   removing: boolean
   onCheck: () => void
@@ -79,7 +82,9 @@ export function ProtocolCard({
         icon={Network}
         title={label}
         mark={protocolMark(entry.status)}
-        options={<SettingsList nested settings={protocolSettings(entry, values, onChange)} />}
+        options={
+          <SettingsList nested settings={protocolSettings(entry, values, onChange, saving)} />
+        }
         actions={
           <>
             <SecondaryButton

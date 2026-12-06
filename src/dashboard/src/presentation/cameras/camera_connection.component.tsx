@@ -67,7 +67,7 @@ export function CameraConnectionView() {
     {
       id: 'connection-password',
       label: 'Mot de passe',
-      nature: { kind: 'secret', placeholder: 'Inchangé' },
+      nature: { kind: 'secret', placeholder: 'Inchangé', validating: uido.saving },
       help: 'Laissez vide pour conserver le mot de passe actuel.',
       value: draft.values.password,
       onChange: (value) => draft.set('password', value as string),
@@ -172,6 +172,7 @@ export function CameraConnectionView() {
                     .filter((b) => b.isConfigured && b.protocol === entry.protocol)
                     .map((b) => CAPABILITY_LABELS[b.capability])}
                   edited={draft.values[key] !== draft.saved[key]}
+                  saving={uido.saving}
                   checking={uido.checking[entry.protocol] === true}
                   removing={uido.removing[entry.protocol] === true}
                   onCheck={() => void presenter.onCheckProtocol(cameraId, entry.protocol)}
