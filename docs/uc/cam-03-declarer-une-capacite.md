@@ -26,7 +26,7 @@
 | N1 | Ajouter une capacité | Nominal | L'utilisateur choisit d'ajouter une capacité |
 | A1 | Ajouter un protocole | Alternative | La capacité passe par un protocole que la caméra n'a pas encore |
 | A2 | Changer le protocole d'une capacité | Alternative | La capacité a déjà sa carte |
-| A3 | Retirer un protocole | Alternative | L'utilisateur retire un protocole dans Avancé |
+| A3 | Retirer un protocole | Alternative | L'utilisateur retire un protocole dans « Connexion » |
 | E1 | Le retrait d'un protocole est refusé | Échec | Le protocole sert à une capacité, ou la page a des modifications non enregistrées |
 | E2 | La capacité ajoutée échoue au test | Échec | Le test réel de la capacité ne la prouve pas |
 
@@ -49,7 +49,7 @@
 
 ### A3 · Retirer un protocole
 
-1. L'utilisateur retire, dans Avancé, un protocole qu'aucune capacité n'utilise (CAM-46).
+1. L'utilisateur retire, dans « Connexion », un protocole qu'aucune capacité n'utilise (CAM-46).
 2. Vyzio le retire.
 
 ### E1 · Le retrait d'un protocole est refusé

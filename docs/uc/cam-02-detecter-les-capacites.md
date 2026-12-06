@@ -23,7 +23,7 @@
 | ID | Libellé | Type | Déclencheur |
 | --- | --- | --- | --- |
 | N1 | Détecter automatiquement | Nominal | L'utilisateur choisit « Détecter automatiquement », ou la page le lance à l'arrivée (UC-CAM-01 N1) |
-| A1 | Rechercher les protocoles seulement | Alternative | L'utilisateur choisit « Rechercher les protocoles » dans Avancé |
+| A1 | Rechercher les protocoles seulement | Alternative | L'utilisateur choisit « Rechercher les protocoles » dans « Connexion » |
 | A2 | Une capacité reste à confirmer | Alternative | Un protocole répond avec le compte mais aucune lecture ne prouve la capacité |
 | E1 | La caméra ne liste pas ses flux en RTSP | Échec | Aucun protocole ne convient pour le flux vidéo faute de liste de flux |
 | E2 | Un protocole ne répond pas | Échec | Le protocole d'une capacité ne répond pas avec le compte |
@@ -40,7 +40,7 @@
 
 ### A1 · Rechercher les protocoles seulement
 
-1. L'utilisateur choisit « Rechercher les protocoles » dans Avancé.
+1. L'utilisateur choisit « Rechercher les protocoles » sous les protocoles de « Connexion » (CAM-61).
 2. Vyzio ajoute les protocoles habituels qui répondent et vérifie à nouveau ceux que la caméra a déjà, sans toucher à aucune capacité (CAM-43).
 
 ### A2 · Une capacité reste à confirmer
@@ -61,7 +61,7 @@
 ## Règles locales
 
 - **CAM-42** · la detection automatique essaie, pour chaque capacite autre que le flux video (son ordre : CAM-44), les protocoles dans un ordre fixe, le meme pour toute camera, les protocoles proprietaires d'abord (ex. sur une V380, l'orientation passe par son protocole avant ONVIF, meme si ONVIF la prouve par une lecture) ; elle garde le premier protocole, dans cet ordre, qui la prouve, ou sur lequel elle est a confirmer, et passe au suivant quand la capacite y manque ou y echoue : quand le protocole a repondu avec le compte et qu'aucune lecture ne peut prouver la capacite, la detection la garde en carte « à confirmer » au lieu de la retirer, et pour une camera sans ce materiel l'utilisateur repond « Non » une seule fois ; une capacite a laquelle l'utilisateur a repondu non n'est remplacee que par une preuve ; l'utilisateur change a la main le protocole de chaque capacite, et la detection ne revient jamais sur ce choix ;
-- **CAM-43** · « Détecter automatiquement », visible sous les capacites sans rien ouvrir, traite les deux niveaux dans l'ordre : il cherche les protocoles habituels de la camera et garde ceux qui repondent, puis choisit le flux video s'il manque et les capacites ; « Rechercher les protocoles », dans Avance, cherche les protocoles de la meme facon sans toucher a aucune capacite : il ajoute les protocoles habituels qui repondent et verifie a nouveau ceux que la camera a deja, qu'il garde tous ;
+- **CAM-43** · « Détecter automatiquement », visible sous les capacites sans rien ouvrir, traite les deux niveaux dans l'ordre : il cherche les protocoles habituels de la camera et garde ceux qui repondent, puis choisit le flux video s'il manque et les capacites ; « Rechercher les protocoles », sous les protocoles, cherche les protocoles de la meme facon sans toucher a aucune capacite : il ajoute les protocoles habituels qui repondent et verifie a nouveau ceux que la camera a deja, qu'il garde tous ;
 - **CAM-44** · une camera sans flux video choisi le recoit de « Détecter automatiquement » : Vyzio essaie RTSP puis DVRIP, parmi les protocoles qui repondent (RTSP seulement si la camera y liste ses flux), et garde le premier dont le flux est verifie, ou a defaut le premier qui repond, avec la raison de l'echec ; quand aucun ne convient parce que la camera ne liste pas ses flux en RTSP, la carte du flux le dit et demande le chemin du flux ; la detection reste donc possible tant que le flux n'est pas choisi.
 
 ## Points ouverts
