@@ -19,7 +19,7 @@ export const SPECIFIC_ACCOUNT_HELP =
 
 /** The two ways to a protocol the camera lacks, in their order: detection first, adding one by hand second. */
 const WAYS_TO_A_PROTOCOL =
-  'lancez « Détecter automatiquement », ou ajoutez-en un dans Protocoles avec « Ajouter un protocole »'
+  'lancez « Détecter automatiquement », ou ajoutez-en un sous Connexion avec « Ajouter un protocole »'
 
 /** On a card whose capability has no protocol of the camera to go through. */
 export const NO_PROTOCOL_YET = `Aucun protocole de cette caméra ne convient encore : ${WAYS_TO_A_PROTOCOL}.`

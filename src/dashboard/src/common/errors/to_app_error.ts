@@ -23,7 +23,7 @@ const KNOWN_REFUSALS = new Map<string, string>([
   ],
   [
     ApiErrorCode.ProtocolNotOnCamera,
-    'Cette caméra n’a pas ce protocole : lancez « Détecter automatiquement », ou ajoutez-le dans Protocoles',
+    'Cette caméra n’a pas ce protocole : lancez « Détecter automatiquement », ou ajoutez-le sous Connexion avec « Ajouter un protocole »',
   ],
   [
     ApiErrorCode.NothingToConfirm,

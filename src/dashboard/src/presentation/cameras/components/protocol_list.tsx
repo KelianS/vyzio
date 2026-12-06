@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Network, RefreshCw } from 'lucide-react'
 import { ConfirmModal } from '../../../common/components/confirm_modal'
 import { DiagnosticLine, ReadFailure } from '../../../common/components/error_message'
-import { GroupedList } from '../../../common/components/grouped_list'
+import { GroupedItem, GroupedList } from '../../../common/components/grouped_list'
 import { Loading } from '../../../common/components/loading'
 import { SecondaryButton } from '../../../common/components/secondary_button'
 import type { AppError } from '../../../common/errors/app_error'
@@ -17,30 +17,42 @@ import { PROTOCOL_LABELS } from '../protocol_labels'
 import { CapabilityCard } from './capability_card'
 import { protocolSettings, removalBlocker } from './protocol_settings'
 
-/** The protocols the camera speaks, one card each with its mark, opening in place like a capability (CAM-17, CAM-23). */
-export function ProtocolList({
+/** How Vyzio reaches the camera, one list: its address and account, then one card per protocol it speaks (CAM-17, CAM-61). */
+export function ConnectionList({
+  access,
   loading,
   readError,
   onRetryRead,
   children,
 }: {
+  /** The camera's own address and account, first. */
+  access: ReactNode
   loading: boolean
   readError: AppError | null
   onRetryRead: () => void
   /** One `ProtocolCard` per protocol. */
   children: ReactNode
 }) {
-  if (loading) return <Loading />
-  if (readError)
-    return (
-      <ReadFailure
-        error={readError}
-        onRetry={onRetryRead}
-        subject="Les protocoles de cette caméra n’ont pas pu être lus."
-      />
-    )
-
-  return <GroupedList label="Protocoles">{children}</GroupedList>
+  return (
+    <GroupedList label="Connexion">
+      {access}
+      {loading && (
+        <GroupedItem className="px-4 py-3">
+          <Loading />
+        </GroupedItem>
+      )}
+      {readError && (
+        <GroupedItem className="px-4 py-3">
+          <ReadFailure
+            error={readError}
+            onRetry={onRetryRead}
+            subject="Les protocoles de cette caméra n’ont pas pu être lus."
+          />
+        </GroupedItem>
+      )}
+      {!loading && !readError && children}
+    </GroupedList>
+  )
 }
 
 /** One protocol: its state, its port and account behind `Options`, its own check, its removal (CAM-17, CAM-46). */

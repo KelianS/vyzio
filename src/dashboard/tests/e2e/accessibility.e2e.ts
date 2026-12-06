@@ -144,7 +144,7 @@ test.describe('Accessibility, WCAG 2.1 A/AA', () => {
     page,
   }) => {
     await page.goto('/settings/cameras/camera-1/connection')
-    const protocols = page.getByRole('region', { name: 'Protocoles' })
+    const protocols = page.getByRole('region', { name: 'Connexion' })
     await protocols.getByRole('heading', { name: 'RTSP' }).click()
     await protocols.getByText('Options', { exact: true }).click()
     await expect(protocols.getByRole('spinbutton', { name: 'Port' })).toBeVisible()

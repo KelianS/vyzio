@@ -114,9 +114,9 @@ test.describe('Action weight', () => {
     await expect(questions.first()).toHaveCSS('background-color', TRANSPARENT)
     expect(await heightOf(questions.first())).toBeGreaterThanOrEqual(44)
 
-    // Settings, then the protocols, then the removal, then the help (DESIGN SYSTEM § Help).
+    // Settings, then the connection and capabilities, then the removal, then the help (DESIGN SYSTEM § Help).
     const protocolsTop =
-      (await page.getByRole('region', { name: 'Protocoles' }).boundingBox())?.y ?? 0
+      (await page.getByRole('region', { name: 'Connexion' }).boundingBox())?.y ?? 0
     const removeTop =
       (await page.getByRole('button', { name: 'Supprimer cette caméra' }).boundingBox())?.y ?? 0
     const firstQuestionTop = (await questions.first().boundingBox())?.y ?? 0

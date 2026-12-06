@@ -18,6 +18,7 @@ export function CapabilityCard({
   icon: Icon,
   title,
   mark,
+  subtitle: summary,
   children,
   options,
   actions,
@@ -27,6 +28,8 @@ export function CapabilityCard({
   title: string
   /** Absent while the capability is not read yet: no mark can be true then. */
   mark?: StatusMarkState
+  /** Under the title for a row with no state, such as the camera's address and account. */
+  subtitle?: string
   /** The state line. */
   children?: ReactNode
   /** The protocol choice and the capability's own settings, behind the card's fold. */
@@ -35,7 +38,7 @@ export function CapabilityCard({
   /** Off for a compact list whose marks already tell the state, such as the protocols. */
   opensUnasked?: boolean
 }) {
-  const subtitle = mark && markSubtitle(mark)
+  const subtitle = summary ?? (mark && markSubtitle(mark))
   // Decided once the state is first read, then left to the user: an answer never snaps it shut.
   const [open, setOpen] = useState<boolean | null>(null)
   if (open === null && mark !== undefined) setOpen(opensUnasked && mark.kind !== StatusMarkKind.On)

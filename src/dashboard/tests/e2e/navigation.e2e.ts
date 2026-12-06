@@ -79,7 +79,7 @@ test.describe('Navigation', () => {
 
     // The protocol opens where it stands: no page is added under the camera (CAM-61).
     const rtsp = page
-      .getByRole('region', { name: 'Protocoles' })
+      .getByRole('region', { name: 'Connexion' })
       .getByRole('listitem')
       .filter({ has: page.getByRole('heading', { name: 'RTSP', exact: true }) })
     await rtsp.getByRole('heading', { name: 'RTSP' }).click()
@@ -103,7 +103,7 @@ test.describe('Navigation', () => {
     await page.getByRole('link', { name: /Caméras/ }).click()
     await page.getByRole('link', { name: /Porte d’entrée/ }).click()
     await page
-      .getByRole('region', { name: 'Protocoles' })
+      .getByRole('region', { name: 'Connexion' })
       .getByRole('heading', { name: 'RTSP' })
       .click()
 

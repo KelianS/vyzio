@@ -11,10 +11,10 @@ async function openConnection(page: Page) {
   await page.goto('/settings/cameras/camera-1/connection')
 }
 
-/** One protocol's card in Protocoles, by its title. */
+/** One protocol's card in the Connexion list, by its title. */
 function protocolCard(page: Page, name: string) {
   return page
-    .getByRole('region', { name: 'Protocoles' })
+    .getByRole('region', { name: 'Connexion' })
     .getByRole('listitem')
     .filter({ has: page.getByRole('heading', { name, exact: true }) })
 }
@@ -52,6 +52,8 @@ test.describe('CameraConnectionView', () => {
     page,
   }) => {
     await expect(page.getByText('Avancé')).toHaveCount(0)
+    const access = page.getByRole('heading', { name: 'Adresse et identifiants' })
+    await access.click()
     await page.getByRole('textbox', { name: 'Adresse' }).fill('192.168.1.51')
 
     const bar = page.getByRole('region', { name: 'Modifications en attente' })
@@ -91,6 +93,8 @@ test.describe('CameraConnectionView three levels', () => {
     await klap.getByText('Options', { exact: true }).click()
 
     await klap.getByRole('spinbutton', { name: 'Port' }).fill('8080')
+    // Committed before the next tap: the draft bar it raises would otherwise sit under the finger.
+    await klap.getByRole('spinbutton', { name: 'Port' }).blur()
     await klap.getByRole('switch', { name: 'Compte spécifique' }).click()
     await klap.getByRole('textbox', { name: 'Identifiant' }).fill('compte-cloud')
 

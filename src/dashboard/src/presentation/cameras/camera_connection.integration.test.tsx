@@ -138,7 +138,11 @@ async function capabilityCards() {
 }
 
 async function protocolRows() {
-  return within(await screen.findByRole('region', { name: 'Protocoles' })).getAllByRole('listitem')
+  // The address and account come first in the list; the protocols follow.
+  const rows = within(await screen.findByRole('region', { name: 'Connexion' })).getAllByRole(
+    'listitem',
+  )
+  return rows.slice(1)
 }
 
 async function cardOf(title: string) {
@@ -158,7 +162,7 @@ async function optionsOf(title: string) {
 
 /** A protocol's card in the Protocoles list, opened in place. */
 async function protocolCard(name: string) {
-  const protocols = within(await screen.findByRole('region', { name: 'Protocoles' }))
+  const protocols = within(await screen.findByRole('region', { name: 'Connexion' }))
   const heading = protocols.getByRole('heading', { name })
   const card = heading.closest('details') as HTMLDetailsElement
   if (!card.open) await userEvent.click(heading)
@@ -234,7 +238,7 @@ describe('CameraConnectionView', () => {
     // Assert
     expect(
       await screen.findByText(
-        'Caméra injoignable : vérifiez l’adresse et le compte de la caméra dans Accès, puis les options du flux vidéo.',
+        'Caméra injoignable : vérifiez l’adresse et le compte de la caméra dans Adresse et identifiants, puis les options du flux vidéo.',
       ),
     ).toBeInTheDocument()
     expect(screen.getByText('Aucun service joignable sur le port 554.')).toBeVisible()
@@ -310,7 +314,44 @@ describe('CameraConnectionView', () => {
     expect(screen.queryByLabelText('Chemin du flux')).not.toBeInTheDocument()
   })
 
-  it('CameraConnectionView_ShouldShowTheAccessAndTheProtocolsInPlaceWithNoAvance_WhenTheTabOpens', async () => {
+  it('CameraConnectionView_ShouldNameTheAddressAndAccountOnAClosedLineAboveTheProtocols_WhenTheTabOpens', async () => {
+    // Arrange
+    connectionNetwork({ [BINDINGS]: ok([rtspStream]) })
+
+    // Act
+    renderConnection(makeCamera({ username: 'utilisateur' }))
+
+    // Assert
+    const connection = within(await screen.findByRole('region', { name: 'Connexion' }))
+    await connection.findByRole('heading', { name: 'RTSP' })
+    const [access, rtspBox] = connection.getAllByRole('listitem')
+    expect(within(access).getByRole('heading', { name: 'Adresse et identifiants' })).toBeVisible()
+    expect(within(access).getByText('192.168.1.10 · utilisateur')).toBeVisible()
+    expect(within(access).getByLabelText('Adresse')).not.toBeVisible()
+    expect(within(rtspBox).getByRole('heading', { name: 'RTSP' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Rechercher les protocoles' })).toBeVisible()
+    expect(screen.queryByText('Avancé')).not.toBeInTheDocument()
+    expect(screen.queryByText('Accès')).not.toBeInTheDocument()
+  })
+
+  it('AccessCard_ShouldOpenInPlaceOnTheAddressAndAccount_WhenTheUserOpensIt', async () => {
+    // Arrange
+    connectionNetwork({ [BINDINGS]: ok([rtspStream]) })
+    const { router } = renderConnection()
+    const heading = await screen.findByRole('heading', { name: 'Adresse et identifiants' })
+
+    // Act
+    await userEvent.click(heading)
+
+    // Assert
+    const access = within(heading.closest('li') as HTMLElement)
+    expect(access.getByLabelText('Adresse')).toBeVisible()
+    expect(access.getByLabelText('Identifiant')).toBeVisible()
+    expect(access.getByLabelText('Mot de passe')).toBeVisible()
+    expect(router.state.location.pathname).toBe('/settings/cameras/camera-1/connection')
+  })
+
+  it('CameraConnectionView_ShouldReadConnexionBeforeTheCapabilities_WhenTheTabOpens', async () => {
     // Arrange
     connectionNetwork({ [BINDINGS]: ok([rtspStream]) })
 
@@ -318,11 +359,9 @@ describe('CameraConnectionView', () => {
     renderConnection()
 
     // Assert
-    const access = within(await screen.findByRole('region', { name: 'Accès' }))
-    expect(access.getByLabelText('Adresse')).toBeVisible()
-    expect(await screen.findByRole('region', { name: 'Protocoles' })).toBeVisible()
-    expect(screen.getByRole('button', { name: 'Rechercher les protocoles' })).toBeVisible()
-    expect(screen.queryByText('Avancé')).not.toBeInTheDocument()
+    const connection = await screen.findByRole('region', { name: 'Connexion' })
+    const capabilities = screen.getByRole('region', { name: 'Capacités' })
+    expect(connection.compareDocumentPosition(capabilities)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
   })
 
   it.each([
@@ -572,7 +611,7 @@ describe('CameraConnectionView', () => {
     expect(stream).toHaveTextContent('Flux vidéoEn échec')
     expect(stream).not.toHaveTextContent('Hors ligne')
     expect(stream).toHaveTextContent(
-      'Vyzio ne reçoit pas les images : vérifiez l’adresse et le compte de la caméra dans Accès, puis les options du flux vidéo.',
+      'Vyzio ne reçoit pas les images : vérifiez l’adresse et le compte de la caméra dans Adresse et identifiants, puis les options du flux vidéo.',
     )
     expect(orientation.getByRole('button', { name: 'Vérifier' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Détecter automatiquement' })).toBeDisabled()
@@ -1042,7 +1081,7 @@ describe('CameraConnectionView', () => {
     expect(form.getByRole('textbox', { name: 'Identifiant' })).toBeVisible()
   })
 
-  it('onOpenAdvanced_ShouldTakeTheCameraAccessAsTyped_WhenAPhoneWouldCapitaliseOrCorrectIt', async () => {
+  it('AccessCard_ShouldTakeTheCameraAccessAsTyped_WhenAPhoneWouldCapitaliseOrCorrectIt', async () => {
     // Arrange
     connectionNetwork({ [BINDINGS]: ok([rtspStream]) })
     renderConnection()
@@ -1296,7 +1335,7 @@ describe('CameraConnectionView', () => {
     // Assert
     expect(
       await screen.findByText(
-        'Cette caméra n’a pas ce protocole : lancez « Détecter automatiquement », ou ajoutez-le dans Protocoles',
+        'Cette caméra n’a pas ce protocole : lancez « Détecter automatiquement », ou ajoutez-le sous Connexion avec « Ajouter un protocole »',
       ),
     ).toBeInTheDocument()
     await waitFor(() =>
@@ -1567,7 +1606,7 @@ describe('CameraConnectionView', () => {
     expect(screen.getByText(TESTS_SUSPENDED)).toBeInTheDocument()
     expect(
       card.getByText(
-        'La caméra répond, mais son image n’arrive pas : vérifiez le compte de la caméra dans Accès, puis les options du flux vidéo.',
+        'La caméra répond, mais son image n’arrive pas : vérifiez le compte de la caméra dans Adresse et identifiants, puis les options du flux vidéo.',
       ),
     ).toBeInTheDocument()
   })
