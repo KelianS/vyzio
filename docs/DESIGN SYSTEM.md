@@ -12,7 +12,9 @@ The Vyzio Hub must feel calm, readable and domestic, never like an expert NVR to
 interface where the cameras come first, their state reads at a glance from one mark, each view has
 one main action, and everything else stays neutral. Rare settings sit in depth, out of the everyday
 path and never naming the engine underneath (product principle 2). Less is the default: a word, a
-subtitle or a frame is added only when it carries something the user acts on.
+subtitle or a frame is added only when it carries something the user acts on; the one subtitle
+that is no exception names what its line holds (a camera's address and account, never the
+password, UI-31).
 
 ## Palette
 
@@ -313,7 +315,9 @@ in the bar:
 - **The title** is the plain name of the thing, never a protocol or a technical acronym.
 - **The state line** appears only for an exception: it justifies the mark (principle 4) and says what
   to do next, with the diagnostic line when the failure carries one.
-- **The settings** are declared rows behind the card's own `Options` fold, closed by default.
+- **The settings** are declared rows behind the card's own `Options` fold, closed by default. A
+  card that is only its settings (a camera's address and account) opens straight onto them, without
+  `Options`, and names them in its subtitle (UI-31).
 - **The actions** close the card in one row, the check first.
 
 **No dead control**: a control is offered only while what it drives works; otherwise one short line
@@ -321,12 +325,12 @@ takes its place, naming as a link the page where it is fixed.
 
 ### Folds
 
-| Fold                 | Where                                                                                                                   | Holds                                         |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `Options`            | Inside a card, closed                                                                                                   | That card's settings                          |
-| `Avancé`             | A row ending the page's settings, opening its own page titled `Avancé`, or straight the one screen that page would hold | Rare settings: a position, not a mode (UI-09) |
-| Help question        | Last on the page, closed                                                                                                | Task help (§ Help)                            |
-| `Détails techniques` | The end of an error or a card, closed                                                                                   | Figures for support (§ Technical details)     |
+| Fold                 | Where                                                                                                                   | Holds                                                                                      |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `Options`            | Inside a card, closed                                                                                                   | That card's settings, except a card that is only its settings: it opens straight onto them |
+| `Avancé`             | A row ending the page's settings, opening its own page titled `Avancé`, or straight the one screen that page would hold | Rare settings: a position, not a mode (UI-09)                                              |
+| Help question        | Last on the page, closed                                                                                                | Task help (§ Help)                                                                         |
+| `Détails techniques` | The end of an error or a card, closed                                                                                   | Figures for support (§ Technical details)                                                  |
 
 None stands in for another: no setting in help or technical details, no help in `Avancé`.
 
