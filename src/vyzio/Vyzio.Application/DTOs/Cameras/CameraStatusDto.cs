@@ -50,7 +50,7 @@ public sealed record CameraStatusDto(
 
         if (camera.ValidationState == CameraValidationState.ToSetUp)
         {
-            return "Caméra à configurer : son flux vidéo n'a pas encore fonctionné. Lancez « Détecter automatiquement » ou choisissez son flux.";
+            return "Caméra à configurer : son flux vidéo n'a pas encore fonctionné. Lancez « Rechercher » sous « Capacités » ou choisissez son flux.";
         }
 
         if (camera.ValidationState == CameraValidationState.Draft)
