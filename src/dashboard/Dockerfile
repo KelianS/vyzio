@@ -23,13 +23,14 @@ LABEL org.opencontainers.image.licenses="AGPL-3.0-only"
 LABEL org.opencontainers.image.version="${VYZIO_VERSION}"
 LABEL org.opencontainers.image.revision="${VYZIO_REVISION}"
 
-# Root only for the two lines below, back to the image's own user right after.
-# apk upgrade: the base image lags Alpine's security fixes (musl, zlib, libexpat, brotli...), so take them all.
+# Root only for the command below, back to the image's own user right after.
 # curl: dropped with its dependency chain. Nothing here calls it, the healthcheck uses busybox
 # wget, and a package that is not shipped never needs patching again.
+# The base lags these Alpine security fixes: upgrade them alone, drop each once its digest carries it.
 USER root
-RUN apk upgrade --no-cache \
-	&& apk del curl
+RUN apk del curl \
+	&& apk add --no-cache --upgrade brotli-libs busybox busybox-binsh libcrypto3 libexpat libssl3 \
+		libxml2 libxslt musl musl-utils ssl_client zlib
 USER 101
 
 COPY --from=build /app/dist /usr/share/nginx/html

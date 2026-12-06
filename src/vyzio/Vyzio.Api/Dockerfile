@@ -32,6 +32,8 @@ LABEL org.opencontainers.image.revision="${VYZIO_REVISION}"
 # icu-libs: .NET globalization, disabled by default in Alpine-based images
 # curl: fetch bundled detection and face models at build time (below)
 RUN apk add --no-cache docker-cli tzdata icu-libs su-exec curl
+# The base lags these Alpine security fixes: upgrade them alone, drop once its digest carries them.
+RUN apk add --no-cache --upgrade busybox busybox-binsh ssl_client libcrypto3 libssl3
 
 ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
 
