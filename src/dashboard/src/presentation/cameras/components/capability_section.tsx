@@ -4,7 +4,6 @@ import {
   Play,
   Power,
   RefreshCw,
-  ScanSearch,
   Settings2,
   SlidersHorizontal,
   Video,
@@ -59,6 +58,8 @@ import { NO_PROTOCOL_YET, protocolOptions } from '../protocol_labels'
 import { CapabilityCard } from './capability_card'
 import { ProtocolChoice } from './protocol_choice'
 import { ManualCapability } from './manual_capability_form'
+import { addableCapabilities } from '../addable'
+import { SectionActions } from './section_actions'
 import { StreamLines, StreamPicker, type StreamLineIntents } from './stream_lines'
 import {
   OTHER_PATH,
@@ -205,30 +206,35 @@ export function CapabilitySection({
         />
       )}
 
-      {/* Adding a capability closes the list: it is a capability's own action (CAM-45). */}
-      <div className="flex flex-wrap items-center gap-2">
-        <ManualCapability
-          bindings={bindings}
-          protocols={protocols}
-          bindingsRead={read && protocolsRead}
-          open={manualFormOpen}
-          configuring={manualConfiguring}
-          testsSuspended={testsSuspended}
-          onOpen={intents.onOpenManual}
-          onClose={intents.onCloseManual}
-          onConfigure={intents.onConfigureManually}
-        />
-        {/* A stream not chosen yet is detection's to choose, so it does not wait for the stream (ADR-04). */}
-        <SecondaryButton
-          icon={ScanSearch}
-          type="button"
-          size="sm"
-          disabled={detecting || (testsSuspended && stream?.isConfigured !== false)}
-          onClick={intents.onDetect}
-        >
-          {detecting ? 'Détection…' : 'Détecter automatiquement'}
-        </SecondaryButton>
-      </div>
+      {/* Searching and adding end the list in one row, as under Connexion (CAM-43, CAM-45). */}
+      <SectionActions
+        search={{
+          name: 'Rechercher les capacités',
+          // A stream not chosen yet is detection's to choose, so it does not wait for the stream (ADR-04).
+          disabled: testsSuspended && stream?.isConfigured !== false,
+          onClick: intents.onDetect,
+        }}
+        searching={detecting}
+        add={
+          // Nothing left to add: the row offers no way to add one rather than a sentence on why.
+          read &&
+          protocolsRead &&
+          !manualFormOpen &&
+          addableCapabilities(bindings, protocols).available.length > 0
+            ? { name: 'Ajouter une capacité', onClick: intents.onOpenManual }
+            : undefined
+        }
+      />
+      <ManualCapability
+        bindings={bindings}
+        protocols={protocols}
+        bindingsRead={read && protocolsRead}
+        open={manualFormOpen}
+        configuring={manualConfiguring}
+        testsSuspended={testsSuspended}
+        onClose={intents.onCloseManual}
+        onConfigure={intents.onConfigureManually}
+      />
 
       {/* A stream never chosen is not waited for: its card already says what to do. */}
       {testsSuspended && stream?.isConfigured !== false && (

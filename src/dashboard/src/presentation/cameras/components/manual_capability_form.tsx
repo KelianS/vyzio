@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus, Settings2 } from 'lucide-react'
+import { Settings2 } from 'lucide-react'
 import type {
   CameraCapabilityBinding,
   Capability,
@@ -9,12 +9,10 @@ import type { CameraProtocol } from '../../../domain/entities/camera_protocol.en
 import { Button } from '../../../common/ui/button'
 import { SecondaryButton } from '../../../common/components/secondary_button'
 import { CAPABILITY_LABELS } from '../cameras.formatters'
-import { protocolOptions, type ProtocolOption } from '../protocol_labels'
+import type { ProtocolOption } from '../protocol_labels'
+import { addableCapabilities } from '../addable'
 import { Picker } from './protocol_choice'
 import { Field } from '../../../common/components/field'
-
-// The stream is never added by hand: a camera is born with it (ADR-04).
-const ADDABLE_CAPABILITIES: Capability[] = ['ptz', 'hardware_privacy', 'image_settings']
 
 /** The manual path of UC-CAM-03: an unbound capability, over one of the camera's protocols, tested at once. */
 export function ManualCapability({
@@ -24,7 +22,6 @@ export function ManualCapability({
   open,
   configuring,
   testsSuspended,
-  onOpen,
   onClose,
   onConfigure,
 }: {
@@ -35,19 +32,13 @@ export function ManualCapability({
   open: boolean
   configuring: boolean
   testsSuspended: boolean
-  onOpen: () => void
   onClose: () => void
   onConfigure: (capability: Capability, protocol: SupportedProtocol) => void
 }) {
-  // A preset says what Vyzio expects, not a ceiling: any unbound capability can be added by hand.
-  const unbound = ADDABLE_CAPABILITIES.filter((c) => !bindings.some((b) => b.capability === c))
-  const choices = new Map(unbound.map((c) => [c, protocolOptions(c, protocols, null)]))
-  const available = unbound.filter((c) => (choices.get(c) ?? []).length > 0)
-  if (!bindingsRead) return null
-  // Nothing left to add: the page offers no way to add one rather than a sentence on why.
-  if (available.length === 0) return null
+  const { available, choices } = addableCapabilities(bindings, protocols)
+  if (!open || !bindingsRead || available.length === 0) return null
 
-  return open ? (
+  return (
     <ManualCapabilityForm
       availableCapabilities={available}
       choices={choices}
@@ -56,10 +47,6 @@ export function ManualCapability({
       onConfigure={onConfigure}
       onCancel={onClose}
     />
-  ) : (
-    <SecondaryButton icon={Plus} type="button" size="sm" className="self-start" onClick={onOpen}>
-      Ajouter une capacité
-    </SecondaryButton>
   )
 }
 

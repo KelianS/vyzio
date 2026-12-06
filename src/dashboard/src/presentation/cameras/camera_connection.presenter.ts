@@ -202,7 +202,7 @@ export function buildCameraConnectionPresenter({
     }
   }
 
-  /** « Détecter automatiquement »: it may bind the stream, end « À configurer » and wait for a restart (ADR-04). */
+  /** « Rechercher » under Capacités: it may bind the stream, end « À configurer » and wait for a restart (ADR-04). */
   async function detect(cameraId: string, host: string) {
     dispatch({ type: 'DETECT_STARTED' })
     try {

@@ -28,7 +28,7 @@ export const DETECTION_SENTENCES: Record<DetectionOutcome, string> = {
   [DetectionOutcome.AccountRefused]:
     'La caméra répond, mais refuse le compte : vérifiez l’identifiant et le mot de passe dans Adresse et identifiants.',
   [DetectionOutcome.NothingAnswers]:
-    'Rien ne répond à cette adresse : la caméra est peut-être éteinte, endormie, ou à une autre adresse. Vérifiez-la dans Adresse et identifiants, puis relancez « Détecter automatiquement ».',
+    'Rien ne répond à cette adresse : la caméra est peut-être éteinte, endormie, ou à une autre adresse. Vérifiez-la dans Adresse et identifiants, puis relancez « Rechercher » sous Capacités.',
 }
 
 /** A found stream reads as success, a refusal or silence as a failure, a stream to finish as neutral. */

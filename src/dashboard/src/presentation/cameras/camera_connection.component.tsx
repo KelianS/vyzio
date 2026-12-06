@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 import { useOutletContext } from 'react-router'
-import { Search } from 'lucide-react'
 import { useGoBack } from '../../common/navigation/use_go_back'
 import { SettingsList } from '../../common/settings/settings_list'
 import { SettingsDraftBar } from '../../common/settings/settings_draft_bar'
@@ -9,10 +8,11 @@ import { DeleteAction } from '../../common/components/delete_action'
 import type { Camera } from '../../domain/entities/camera.entity'
 import { SettingsPage, SettingsSection } from '../../common/settings/settings_page'
 import { HelpNotes, HelpQuestion } from '../../common/components/help_notes'
-import { SecondaryButton } from '../../common/components/secondary_button'
 import { CapabilitySection } from './components/capability_section'
 import { CameraNotFound } from './components/camera_not_found'
 import { AddProtocol } from './components/add_protocol_form'
+import { addableProtocols } from './addable'
+import { SectionActions } from './components/section_actions'
 import { AccessCard } from './components/access_card'
 import { ConnectionList, ProtocolCard } from './components/protocol_list'
 import { CAPABILITY_LABELS } from './cameras.formatters'
@@ -125,26 +125,28 @@ export function CameraConnectionView() {
             })}
           </ConnectionList>
           {!uido.protocolsLoading && !uido.protocolsError && (
-            <div className="flex flex-wrap items-center gap-2">
-              <SecondaryButton
-                icon={Search}
-                type="button"
-                size="sm"
-                disabled={uido.searchingProtocols}
-                onClick={() => void presenter.onSearchProtocols(cameraId)}
-              >
-                {uido.searchingProtocols ? 'Recherche…' : 'Rechercher les protocoles'}
-              </SecondaryButton>
-              {/* Adding by hand is the way out when the search finds nothing (CAM-64). */}
+            <>
+              <SectionActions
+                search={{
+                  name: 'Rechercher les protocoles',
+                  onClick: () => void presenter.onSearchProtocols(cameraId),
+                }}
+                searching={uido.searchingProtocols}
+                add={
+                  // Adding by hand is the way out when the search finds nothing (CAM-64).
+                  !uido.protocolFormOpen && addableProtocols(uido.protocols).length > 0
+                    ? { name: 'Ajouter un protocole', onClick: presenter.onOpenProtocolForm }
+                    : undefined
+                }
+              />
               <AddProtocol
                 protocols={uido.protocols}
                 open={uido.protocolFormOpen}
                 adding={uido.addingProtocol}
-                onOpen={presenter.onOpenProtocolForm}
                 onClose={presenter.onCloseProtocolForm}
                 onAdd={(addition) => void presenter.onAddProtocol(cameraId, addition)}
               />
-            </div>
+            </>
           )}
         </div>
 

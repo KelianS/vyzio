@@ -368,6 +368,27 @@ describe('CameraConnectionView', () => {
     expect(access.queryByText('192.168.1.10')).not.toBeInTheDocument()
   })
 
+  it.each([
+    ['Rechercher les protocoles', 'Ajouter un protocole'],
+    ['Rechercher les capacités', 'Ajouter une capacité'],
+  ])(
+    'SectionActions_ShouldEndTheSectionWithRechercherThenAjouter_WhenSomethingIsLeftToAdd (%s)',
+    async (searchName, addName) => {
+      // Arrange
+      connectionNetwork({ [BINDINGS]: ok([rtspStream]), [PROTOCOLS]: ok([rtsp, onvif]) })
+
+      // Act
+      renderConnection()
+
+      // Assert
+      const add = await screen.findByRole('button', { name: addName })
+      const search = screen.getByRole('button', { name: searchName })
+      expect(search).toHaveTextContent('Rechercher')
+      expect(add).toHaveTextContent('Ajouter')
+      expect(search.compareDocumentPosition(add)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    },
+  )
+
   it('CameraConnectionView_ShouldReadConnexionBeforeTheCapabilities_WhenTheTabOpens', async () => {
     // Arrange
     connectionNetwork({ [BINDINGS]: ok([rtspStream]) })
@@ -631,7 +652,7 @@ describe('CameraConnectionView', () => {
       'Vyzio ne reçoit pas les images : vérifiez l’adresse et le compte de la caméra dans Adresse et identifiants, puis les options du flux vidéo.',
     )
     expect(orientation.getByRole('button', { name: 'Vérifier' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Détecter automatiquement' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Rechercher les capacités' })).toBeDisabled()
   })
 
   it('onVerifyCapability_ShouldTestTheSavedProtocolAgain_WhenTheUserChecksACapability', async () => {
@@ -730,7 +751,7 @@ describe('CameraConnectionView', () => {
     network.answer(BINDINGS, failure(500))
 
     // Act
-    await userEvent.click(screen.getByRole('button', { name: 'Détecter automatiquement' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Rechercher les capacités' }))
 
     // Assert
     expect(
@@ -748,7 +769,7 @@ describe('CameraConnectionView', () => {
     renderScreen(<CameraConnectionView />, connectionTab())
 
     // Act
-    await userEvent.click(await screen.findByRole('button', { name: 'Détecter automatiquement' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Rechercher les capacités' }))
 
     // Assert
     const toasts = screen.getByRole('region', { name: 'Notifications' })
@@ -769,7 +790,7 @@ describe('CameraConnectionView', () => {
     renderScreen(<CameraConnectionView />, connectionTab())
 
     // Act
-    await userEvent.click(await screen.findByRole('button', { name: 'Détecter automatiquement' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Rechercher les capacités' }))
 
     // Assert
     const toasts = screen.getByRole('region', { name: 'Notifications' })
@@ -794,7 +815,9 @@ describe('CameraConnectionView', () => {
     )
 
     // Assert
-    expect(await screen.findByRole('button', { name: 'Détection…' })).toBeDisabled()
+    const search = await screen.findByRole('button', { name: 'Rechercher les capacités' })
+    await waitFor(() => expect(search).toHaveTextContent('Recherche…'))
+    expect(search).toBeDisabled()
     expect(network.sent.filter((request) => request.route === DETECT)).toHaveLength(1)
   })
 
@@ -806,7 +829,7 @@ describe('CameraConnectionView', () => {
     renderScreen(<CameraConnectionView />, connectionTab())
 
     // Assert
-    expect(await screen.findByRole('button', { name: 'Détecter automatiquement' })).toBeEnabled()
+    expect(await screen.findByRole('button', { name: 'Rechercher les capacités' })).toBeEnabled()
     expect(network.sent).not.toContainEqual(expect.objectContaining({ route: DETECT }))
   })
 
@@ -1296,7 +1319,7 @@ describe('CameraConnectionView', () => {
     expect(screen.queryByText('Options')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Configurer' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Ajouter une capacité' })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Détecter automatiquement' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Rechercher les capacités' })).toBeEnabled()
     expect(
       screen.queryByText(
         'Les autres capacités se vérifient une fois que le flux vidéo fonctionne.',
@@ -1352,7 +1375,7 @@ describe('CameraConnectionView', () => {
     // Assert
     expect(
       await screen.findByText(
-        'Cette caméra n’a pas ce protocole : lancez « Détecter automatiquement », ou ajoutez-le sous Connexion avec « Ajouter un protocole »',
+        'Cette caméra n’a pas ce protocole : lancez « Rechercher » sous Capacités, ou ajoutez-le avec « Ajouter » sous Connexion',
       ),
     ).toBeInTheDocument()
     await waitFor(() =>
@@ -1655,7 +1678,7 @@ describe('CameraConnectionView', () => {
     await cardOf('Flux vidéo')
 
     // Act
-    await userEvent.click(await screen.findByRole('button', { name: 'Détecter automatiquement' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Rechercher les capacités' }))
 
     // Assert
     expect(await screen.findByText(/capabilities\/detect · 500/)).toBeVisible()
@@ -1673,7 +1696,7 @@ describe('CameraConnectionView', () => {
     network.answer(BINDINGS, ok([streamToConfigure]))
 
     // Act
-    await userEvent.click(await screen.findByRole('button', { name: 'Détecter automatiquement' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Rechercher les capacités' }))
 
     // Assert
     const card = await cardOf('Flux vidéo')

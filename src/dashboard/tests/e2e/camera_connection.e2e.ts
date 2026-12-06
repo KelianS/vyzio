@@ -281,10 +281,10 @@ test.describe('CameraConnectionView camera without protocols', () => {
     await installFakeBackend(page, cameraWithoutProtocols())
     await page.goto('/settings/cameras/camera-1/connection')
     const stream = page.getByRole('list', { name: 'Capacités' }).getByRole('listitem').first()
-    await expect(stream).toContainText('Détecter automatiquement')
+    await expect(stream).toContainText('« Rechercher » sous Capacités')
     await expect(stream.getByText('Options', { exact: true })).toHaveCount(0)
 
-    await page.getByRole('button', { name: 'Détecter automatiquement' }).click()
+    await page.getByRole('button', { name: 'Rechercher les capacités' }).click()
     await expect(page.getByText(/^Détection terminée :/)).toBeVisible()
 
     await stream.getByText('Options', { exact: true }).click()
