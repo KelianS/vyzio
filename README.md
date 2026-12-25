@@ -29,25 +29,29 @@ you choose to send it.
 </p>
 </details>
 
+## One interface for every camera
+
+Many low-cost cameras give full control only to their vendor's app, so each brand adds one more app
+or integration. Vyzio speaks their own protocols, directly on the home network, and brings them all
+to the same screen:
+
+- **DVRIP**, for ICSee and XMEye cameras (Xiongmai firmware, sold under many brand names). Video,
+  movement, saved positions and image settings, even on models that offer neither RTSP nor ONVIF.
+- **V380**, for V380 PRO cameras. Movement in small steps and saved positions, where their
+  ONVIF turns the camera for up to three seconds and cannot be stopped.
+- **ONVIF and RTSP**, the open standards, for the other brands, TP-Link Tapo included. Video,
+  movement, saved positions and image settings, as far as the camera offers them.
+
+Whatever the protocol, privacy mode stops the recording, and can also turn the camera away when it
+moves.
+
 ## What it does
 
 - **Guided setup.** Network discovery finds the cameras, and no configuration file is written by hand.
-- **One place to drive every camera**, instead of one vendor app each. Movement, privacy mode, image
-  settings and weekly schedules.
+- **Weekly schedules.** Cameras are cut and notifications silenced at the hours you choose.
 - **Local person recognition.** Faces are matched on your machine, and a detection names who was seen.
 - **Notifications worth reading.** You choose which people, which cameras and which channel.
 - **Local recording, offline first.** Clips stay on your disk, and only notifications need internet.
-
-Any RTSP or ONVIF camera can be added. Vyzio also speaks the proprietary protocols of a few brands:
-
-| Camera        | Privacy mode                   | Move the camera | Image settings                      |
-| ------------- | ------------------------------ | --------------- | ----------------------------------- |
-| TP-Link Tapo  | Turns away and stops recording | Yes             | Brightness, contrast, sharpness, IR |
-| ICSee / XMEye | Turns away and stops recording | Yes             | Brightness, contrast, saturation    |
-| V380 PRO      | Turns away and stops recording | Yes             | Not confirmed on the tested units   |
-
-Where a camera's firmware can cut its own sensor, Vyzio can use that instead, so nothing is filmed at
-all.
 
 ## Where it fits
 
@@ -97,8 +101,8 @@ HTTP, by design, and access from outside the home is not delivered yet.
 - **Architecture:** clean architecture in vertical slices, the same on both sides. The system is
   described in [`docs/SAD.md`](docs/SAD.md), and each structural decision, with the options it
   rejected, in [`docs/adr/`](docs/adr/).
-- **Camera protocols:** measured on real devices, with dated results in
-  [`docs/hardware/`](docs/hardware/).
+- **Camera protocols:** the tests of DVRIP, V380, ONVIF and RTSP replay exchanges captured from real
+  cameras, and what each model was measured to do is in [`docs/hardware/`](docs/hardware/).
 - **Quality:** xUnit, Vitest and Playwright, with security scans on every code change.
 
 Vyzio is in active development (`0.x`): a screen can still move between two releases. The plan is in
