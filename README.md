@@ -32,7 +32,8 @@ you choose to send it.
 ## What it does
 
 - **Guided setup.** Network discovery finds the cameras, and no configuration file is written by hand.
-- **One place to drive every camera.** Movement, privacy mode, image settings and weekly schedules.
+- **One place to drive every camera**, instead of one vendor app each. Movement, privacy mode, image
+  settings and weekly schedules.
 - **Local person recognition.** Faces are matched on your machine, and a detection names who was seen.
 - **Notifications worth reading.** You choose which people, which cameras and which channel.
 - **Local recording, offline first.** Clips stay on your disk, and only notifications need internet.
@@ -45,7 +46,8 @@ Any RTSP or ONVIF camera can be added. Vyzio also speaks the proprietary protoco
 | ICSee / XMEye | Turns away and stops recording | Yes             | Brightness, contrast, saturation    |
 | V380 PRO      | Turns away and stops recording | Yes             | Not confirmed on the tested units   |
 
-A camera whose firmware can cut its own sensor is asked to, so nothing is filmed at all.
+Where a camera's firmware can cut its own sensor, Vyzio can use that instead, so nothing is filmed at
+all.
 
 ## Where it fits
 
@@ -53,9 +55,9 @@ The goal is that someone with no technical background can run their own cameras.
 projects already do part of that work well: Vyzio builds on them and does not compete with them
 ([SPECS](docs/SPECS.md), in French).
 
-- **[Frigate](https://frigate.video/) analyses and records the video.** You never have to open it.
-  When something is missing in Frigate itself, improving Frigate comes before keeping a separate
-  version here.
+- **[Frigate](https://frigate.video/) analyses and records the video.** Vyzio adds the camera
+  setup and control, and an interface a household can read, so you never have to open Frigate. When
+  something is missing in Frigate itself, improving it comes before keeping a separate version here.
 - **[Home Assistant](https://www.home-assistant.io/) runs the rest of the home, if you use it.**
   Scenarios between devices, such as a light that comes on when a camera sees someone, belong there.
   Vyzio works fully without it. Connecting Vyzio to Home Assistant is not delivered yet
@@ -63,8 +65,9 @@ projects already do part of that work well: Vyzio builds on them and does not co
 
 ## Quick start
 
-Linux with Docker Engine 25+ and Compose v2, and at least 4 CPU cores, 4 GB of RAM and 32 GB of disk.
-Past two or three cameras, a GPU or an NPU makes a large difference.
+Linux with Docker Engine 25+ and Compose v2. At least 4 CPU cores, 4 GB of RAM and 32 GB of disk;
+better 6 cores, 8 GB, and 500 GB or more for a long history. Past two or three cameras, a GPU or an
+NPU makes a large difference.
 
 ```bash
 curl -O https://raw.githubusercontent.com/KelianS/vyzio/main/compose.yml
@@ -81,8 +84,8 @@ Open `http://<SERVER_IP>:8080` and choose a password. The rest is set up from th
   it and closes every session. Cameras, settings and history are kept. Anyone on the local network can
   then set the new one for a limited time, so run it when you are ready to type it.
 
-Read [`SECURITY.md`](SECURITY.md) before deploying: the home network is served over plain HTTP, by
-design, and access from outside the home is not delivered yet.
+Read [`SECURITY.md`](SECURITY.md) before deploying: on the home network, the interface is served over plain
+HTTP, by design, and access from outside the home is not delivered yet.
 
 ## Under the hood
 
@@ -91,9 +94,9 @@ design, and access from outside the home is not delivered yet.
 - **Architecture:** clean architecture in vertical slices, the same on both sides. The system is
   described in [`docs/SAD.md`](docs/SAD.md), and each structural decision, with the options it
   rejected, in [`docs/adr/`](docs/adr/).
-- **Camera protocols:** measured on real devices, one dated sheet per model in
+- **Camera protocols:** measured on real devices, with dated results in
   [`docs/hardware/`](docs/hardware/).
-- **Quality:** xUnit, Vitest and Playwright, with security scans on every change.
+- **Quality:** xUnit, Vitest and Playwright, with security scans on every code change.
 
 Vyzio is in active development (`0.x`): a screen can still move between two releases. The plan is in
 the [issues](https://github.com/KelianS/vyzio/issues). To take part, start with
