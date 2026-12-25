@@ -58,7 +58,7 @@ follow it yet: never take it as a model.
 Digest, sources: [`README.md`](README.md), [`docs/SPECS.md`](docs/SPECS.md) § Vue d'ensemble, [`docs/DESIGN SYSTEM.md`](docs/DESIGN%20SYSTEM.md) § Intent.
 
 1. **Non-technical audience**: hide the complexity, zero NVR or home-automation jargon.
-2. **Frigate is an implementation detail**: delegate to it everything it covers (do not reinvent the video pipeline), but keep it **invisible and temporary**. The user must never have to know it, see it or name it.
+2. **Frigate is an implementation detail**: delegate to it everything it covers (do not reinvent the video pipeline), prefer closing a gap in Frigate itself, and keep it **invisible**: its interface is too technical for this audience and not designed for the phone first. The user must never have to know it, see it or name it.
 3. **Local-first and resilient**: works offline; the data stays with the user.
 4. **Explainability**: no opaque score or state without a readable justification.
 5. **Plug and play**: reduce installation and configuration friction as far as it will go.
