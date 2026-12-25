@@ -51,9 +51,12 @@ all.
 
 ## Where it fits
 
-The goal is that someone with no technical background can run their own cameras. Open-source
-projects already do part of that work well: Vyzio builds on them and does not compete with them
-([SPECS](docs/SPECS.md), in French).
+The goal is that someone with no technical background can run their own cameras: ideally a ready-made
+box, plugged in and used through one interface, with no Linux or Docker in sight. Anyone is free to
+build and sell one, under the terms of the license.
+
+Open-source projects already do part of that work well: Vyzio builds on them and does not compete
+with them ([SPECS](docs/SPECS.md), in French).
 
 - **[Frigate](https://frigate.video/) analyses and records the video.** Vyzio adds the camera
   setup and control, and an interface a household can read, so you never have to open Frigate. When
@@ -103,5 +106,4 @@ the [issues](https://github.com/KelianS/vyzio/issues). To take part, start with
 [`CONTRIBUTING.md`](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). Report a security
 flaw privately, as [`SECURITY.md`](SECURITY.md) says.
 
-This repository is the open-source side of Vyzio, also sold as a pre-configured appliance with
-French-language support, and carries no support commitment. License: [AGPL-3.0](LICENSE).
+License: [AGPL-3.0](LICENSE), with no support commitment.
