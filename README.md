@@ -32,8 +32,8 @@ you choose to send it.
 ## One interface for every camera
 
 Many low-cost cameras give full control only to their vendor's app, so each brand adds one more app
-or integration. Vyzio speaks their own protocols, directly on the home network, and brings them all
-to the same screen:
+or integration. Vyzio talks to them directly on the home network, in their own protocol where the open
+standards fall short, and brings them to the same screen:
 
 - **DVRIP**, for ICSee and XMEye cameras (Xiongmai firmware, sold under many brand names). Video,
   movement, saved positions and image settings, even on models that offer neither RTSP nor ONVIF.
@@ -42,8 +42,7 @@ to the same screen:
 - **ONVIF and RTSP**, the open standards, for the other brands, TP-Link Tapo included. Video,
   movement, saved positions and image settings, as far as the camera offers them.
 
-Whatever the protocol, privacy mode stops the recording, and can also turn the camera away when it
-moves.
+Whatever the protocol, privacy mode stops the recording, and a motorised camera can also turn away.
 
 ## What it does
 
@@ -101,8 +100,8 @@ HTTP, by design, and access from outside the home is not delivered yet.
 - **Architecture:** clean architecture in vertical slices, the same on both sides. The system is
   described in [`docs/SAD.md`](docs/SAD.md), and each structural decision, with the options it
   rejected, in [`docs/adr/`](docs/adr/).
-- **Camera protocols:** the tests of DVRIP, V380, ONVIF and RTSP replay exchanges captured from real
-  cameras, and what each model was measured to do is in [`docs/hardware/`](docs/hardware/).
+- **Camera protocols:** DVRIP, V380, ONVIF and RTSP each have contract tests that replay exchanges
+  captured from real cameras, and what each model was measured to do is in [`docs/hardware/`](docs/hardware/).
 - **Quality:** xUnit, Vitest and Playwright, with security scans on every code change.
 
 Vyzio is in active development (`0.x`): a screen can still move between two releases. The plan is in
