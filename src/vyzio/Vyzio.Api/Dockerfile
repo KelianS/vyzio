@@ -12,7 +12,7 @@ RUN dotnet restore ./src/vyzio/Vyzio.Api/Vyzio.Api.csproj
 COPY src/vyzio ./src/vyzio
 RUN dotnet publish ./src/vyzio/Vyzio.Api/Vyzio.Api.csproj -c Release -o /app/publish
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine@sha256:21c3f9798416cba4c0576a947c286231cb71ea2884896cb968253f5c9668f930 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine@sha256:9dd98219c969bce690111b002347724bbcb903c4604ec3bd09b452ed640b816a AS runtime
 WORKDIR /app
 
 # The revision is the one thing an operator cannot recover from the image otherwise: a version tag
