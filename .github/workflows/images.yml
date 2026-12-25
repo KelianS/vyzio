@@ -90,7 +90,7 @@ jobs:
       # A fork's pull request gets a read-only token, so the upload is skipped; the job verdict stands.
       - name: Upload the scan to code scanning
         if: always() && !github.event.pull_request.head.repo.fork && hashFiles('trivy.sarif') != ''
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           sarif_file: trivy.sarif
           category: trivy-${{ matrix.image }}
