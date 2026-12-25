@@ -51,9 +51,9 @@ all.
 
 ## Where it fits
 
-The goal is that someone with no technical background can run their own cameras: ideally a ready-made
-box, plugged in and used through one interface, with no Linux or Docker in sight. Anyone is free to
-build and sell one, under the terms of the license.
+The goal is that someone with no technical background can run their own cameras. Ideally it is as
+simple as a home NAS: a box they plug in, an app they pick from its store, and one interface, with no
+Linux or Docker in sight.
 
 Open-source projects already do part of that work well: Vyzio builds on them and does not compete
 with them ([SPECS](docs/SPECS.md), in French).
