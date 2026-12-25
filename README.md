@@ -108,6 +108,22 @@ commitment.
 
 ---
 
+## Where it fits
+
+The goal is that someone with no technical background can run their own cameras. Open-source
+projects already do part of that work well: Vyzio builds on them and does not compete with them
+([SPECS](docs/SPECS.md), in French).
+
+- **[Frigate](https://frigate.video/) analyses and records the video.** You never have to open it.
+  When something is missing in Frigate itself, improving Frigate comes before keeping a separate
+  version here.
+- **[Home Assistant](https://www.home-assistant.io/) runs the rest of the home, if you use it.**
+  Scenarios between devices, such as a light that comes on when a camera sees someone, belong there.
+  Vyzio works fully without it. Connecting Vyzio to Home Assistant is not delivered yet
+  ([#52](https://github.com/KelianS/vyzio/issues/52)).
+
+---
+
 ## Quick start
 
 > **Requirements.** Linux with Docker Engine 25+ and Docker Compose v2.

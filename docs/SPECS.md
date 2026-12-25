@@ -38,7 +38,8 @@ Vyzio est une solution de video-surveillance local-first, pensee pour un public 
 - notifier seulement les evenements utiles ;
 - permettre un usage autonome sans connexion Internet ;
 - garder la maitrise locale des images et des donnees sensibles ;
-- fournir une interface comprensible sans culture NVR ou domotique.
+- fournir une interface comprensible sans culture NVR ou domotique ;
+- s'appuyer sur les projets open source existants sans les concurrencer, ni pour l'analyse video, ni pour la domotique du foyer.
 
 ---
 
@@ -256,7 +257,7 @@ pas ici : il vit dans son jalon GitHub ([WORKFLOW](WORKFLOW.md) § Releases, one
 
 - couverture exhaustive de tous les usages experts d'un NVR ;
 - exposition de chaque capacité avancée dans une UI Vyzio 100 % custom ;
-- automatisations complexes et scénarios très spécialisés ;
+- moteur de scénarios entre les appareils de la maison (allumer une lampe quand un capteur détecte une présence) : il relève de la domotique du foyer ; ce qui se programme pour les caméras et les notifications reste dans Vyzio (SCHED-01) ;
 - expériences distantes avancées qui compliquent la promesse locale par défaut.
 
 ---
