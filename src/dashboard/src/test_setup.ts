@@ -6,8 +6,8 @@ import { MotionGlobalConfig } from 'motion/react'
 // jsdom lays nothing out, so it has no scrollIntoView, which Radix Select calls on open.
 Element.prototype.scrollIntoView ??= () => undefined
 
-// Nor pointer capture, which the joystick takes so a press ends where it started.
-Element.prototype.setPointerCapture ??= () => undefined
+// It refuses to capture a pointer it did not simulate itself, a test's finger included.
+Element.prototype.setPointerCapture = () => undefined
 
 // Nor ResizeObserver, which Radix Slider measures its thumb with.
 globalThis.ResizeObserver ??= class {
@@ -16,9 +16,9 @@ globalThis.ResizeObserver ??= class {
   disconnect() {}
 }
 
-// Nor media queries: the suite runs as a phone asking for less motion, as the e2e suite does;
+// It asks for no less motion: the suite runs as a phone that does, as the e2e suite does;
 // a test of the full motion asks for it (`src/testing/full_motion.ts`).
-window.matchMedia ??= (query: string) =>
+window.matchMedia = (query: string) =>
   ({
     matches: query === '(prefers-reduced-motion: reduce)',
     media: query,
